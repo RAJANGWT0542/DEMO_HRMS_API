@@ -2,9 +2,16 @@ using Dapper;
 using HRManagement.API.Data;
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models;
+using HRManagement.API.Models.AdminHR;
+using HRManagement.API.Models.Attendance;
+using HRManagement.API.Models.Branch;
 using HRManagement.API.Models.Common;
+using HRManagement.API.Models.Department;
+using HRManagement.API.Models.Designation;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
+using HRManagement.API.Models.Request;
+using HRManagement.API.Models.Requests;
 using System.Data;
 
 namespace HRManagement.API.Repository
@@ -240,7 +247,8 @@ namespace HRManagement.API.Repository
 
             var parameter = new DynamicParameters();
 
-            parameter.Add("@EmployeeId", request.EmployeeId);
+            parameter.Add("@CompanyId", request.CompanyId);
+            parameter.Add("@BranchId", request.BranchId);
             parameter.Add("@Year", request.Year);
 
             using var multi = await connection.QueryMultipleAsync(
@@ -344,6 +352,1337 @@ namespace HRManagement.API.Repository
                 Status = 1,
                 Message = response.Message,
                 Data = leaveStatus
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeesBranchWise(GetEmployeesBranchWiseRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@CompanyId", request.CompanyId);
+            parameter.Add("@BranchIds", request.BranchIds);
+            parameter.Add("@FromDate", request.FromDate);
+            parameter.Add("@ToDate", request.ToDate);
+            parameter.Add("@IsActive", request.IsActive);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetEmployeesBranchWise",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "No record found.",
+                    Data = null
+                };
+            }
+
+            var employees = (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = employees
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetBranchesByCompany(GetBranchesByCompanyRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@CompanyId", request.CompanyId);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetBranchesByCompanyId",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "No branches found.",
+                    Data = null
+                };
+            }
+
+            var branches = (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = branches
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetAttendanceDashboard(GetAttendanceDashboardRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@CompanyId", request.CompanyId);
+            parameter.Add("@BranchIds", request.BranchIds);
+            parameter.Add("@AttendanceDate", request.AttendanceDate);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetAttendanceDashboardApp",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "No record found.",
+                    Data = null
+                };
+            }
+
+            var dashboard = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = dashboard
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> AddEmployee(AddEmployeeRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@UserName", request.UserName);
+            parameter.Add("@PasswordHash", request.PasswordHash);
+            parameter.Add("@RoleId", request.RoleId);
+
+            parameter.Add("@CompanyId", request.CompanyId);
+            parameter.Add("@BranchId", request.BranchId);
+            parameter.Add("@DepartmentId", request.DepartmentId);
+            parameter.Add("@DesignationId", request.DesignationId);
+            parameter.Add("@ShiftId", request.ShiftId);
+            parameter.Add("@ReportingManagerId", request.ReportingManagerId);
+
+            parameter.Add("@FirstName", request.FirstName);
+            parameter.Add("@MiddleName", request.MiddleName);
+            parameter.Add("@LastName", request.LastName);
+
+            parameter.Add("@Gender", request.Gender);
+            parameter.Add("@DOB", request.DOB);
+            parameter.Add("@MaritalStatus", request.MaritalStatus);
+            parameter.Add("@BloodGroup", request.BloodGroup);
+
+            parameter.Add("@Email", request.Email);
+            parameter.Add("@PersonalEmail", request.PersonalEmail);
+
+            parameter.Add("@MobileNo", request.MobileNo);
+            parameter.Add("@AlternateMobileNo", request.AlternateMobileNo);
+
+            parameter.Add("@JoiningDate", request.JoiningDate);
+            parameter.Add("@ConfirmationDate", request.ConfirmationDate);
+
+            parameter.Add("@EmployeeType", request.EmployeeType);
+            parameter.Add("@EmploymentStatus", request.EmploymentStatus);
+
+            parameter.Add("@ProfilePhoto", request.ProfilePhoto);
+            parameter.Add("@Signature", request.Signature);
+
+            parameter.Add("@AadhaarNo", request.AadhaarNo);
+            parameter.Add("@PANNo", request.PANNo);
+            parameter.Add("@UANNo", request.UANNo);
+            parameter.Add("@PFNo", request.PFNo);
+            parameter.Add("@ESICNo", request.ESICNo);
+
+            parameter.Add("@CreatedBy", request.CreatedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_AddEmployeeApp",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "Employee creation failed.",
+                    Data = null
+                };
+            }
+
+            var employee = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = employee
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetAdminHRDetails(GetAdminHRDetailsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+            parameter.Add("@UserId", request.UserId);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetAdminHRDetails",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "No record found.",
+                    Data = null
+                };
+            }
+
+            var data = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> GetDepartments(GetDepartmentsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@CompanyId", request.CompanyId);
+            parameter.Add("@BranchId", request.BranchId);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetDepartments",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "No department found.",
+                    Data = null
+                };
+            }
+
+            var departments = (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = departments
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetDesignations(GetDesignationsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+            parameter.Add("@DepartmentId", request.DepartmentId);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetDesignations",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || (int)response.Status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "No designation found.",
+                    Data = null
+                };
+            }
+
+            var designations = (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = designations
+            };
+        }
+
+
+
+
+        public async Task<ApiResponse<dynamic>> UpdateEmployeeAddress(UpdateEmployeeAddressRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@EmployeeId", request.EmployeeId);
+            parameter.Add("@AddressType", request.AddressType);
+            parameter.Add("@AddressLine1", request.AddressLine1);
+            parameter.Add("@AddressLine2", request.AddressLine2);
+            parameter.Add("@City", request.City);
+            parameter.Add("@State", request.State);
+            parameter.Add("@Country", request.Country);
+            parameter.Add("@PinCode", request.PinCode);
+            parameter.Add("@PostOfficeName", request.PostOfficeName);
+            parameter.Add("@Latitude", request.Latitude);
+            parameter.Add("@Longitude", request.Longitude);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_UpdateEmployeeAddressApp",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "Unable to update address.",
+                    Data = null
+                };
+            }
+
+            var address = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = address
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> UpdateEmployeeBankDetails(UpdateEmployeeBankDetailsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@EmployeeId", request.EmployeeId);
+            parameter.Add("@BankName", request.BankName);
+            parameter.Add("@BranchName", request.BranchName);
+            parameter.Add("@AccountHolderName", request.AccountHolderName);
+            parameter.Add("@AccountNumber", request.AccountNumber);
+            parameter.Add("@IFSCCode", request.IFSCCode);
+            parameter.Add("@AccountType", request.AccountType);
+            parameter.Add("@UPIId", request.UPIId);
+            parameter.Add("@IsSalaryAccount", request.IsSalaryAccount);
+            parameter.Add("@ModifiedBy", request.ModifiedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_UpdateEmployeeBankDetailsApp",
+                parameter,
+                commandType: CommandType.StoredProcedure);
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ?? "Unable to update bank details.",
+                    Data = null
+                };
+            }
+
+            var bankDetails = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = response.Message,
+                Data = bankDetails
+            };
+        }
+
+
+
+
+
+
+        public async Task<ApiResponse> InsertEmployeeEducation(
+        InsertEmployeeEducationRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@Qualification", request.Qualification);
+            parameters.Add("@InstituteName", request.InstituteName);
+            parameters.Add("@University", request.University);
+            parameters.Add("@PassingYear", request.PassingYear);
+            parameters.Add("@Percentage", request.Percentage);
+            parameters.Add("@Grade", request.Grade);
+            parameters.Add("@CertificatePath", request.CertificatePath);
+            parameters.Add("@IsActive", request.IsActive);
+            parameters.Add("@CreatedBy", request.CreatedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_InsertEmployeeEducationApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = response?.Message ??
+                              "Unable to add employee education.",
+                    Data = null
+                };
+            }
+
+            var education = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse
+            {
+                Status = true,
+                Message = Convert.ToString(response.Message),
+                Data = education
+            };
+        }
+
+
+        public async Task<ApiResponse> GetEmployeeEducation(
+        GetEmployeeEducationRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId);
+
+            var education = (await connection.QueryAsync<dynamic>(
+                "S_GetEmployeeEducation",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            )).ToList();
+
+            return new ApiResponse
+            {
+                Status = true,
+                Message = education.Count > 0
+                    ? "Employee education fetched successfully."
+                    : "No education details found.",
+                Data = education
+            };
+        }
+
+
+
+        public async Task<ApiResponse> AddEmployeeDocument(
+        AddEmployeeDocumentRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@DocumentType", request.DocumentType);
+            parameters.Add("@DocumentNumber", request.DocumentNumber);
+            parameters.Add("@FileName", request.FileName);
+            parameters.Add("@FilePath", request.FilePath);
+            parameters.Add("@ExpiryDate", request.ExpiryDate);
+            parameters.Add("@Remarks", request.Remarks);
+            parameters.Add("@IsVerified", request.IsVerified);
+            parameters.Add("@CreatedBy", request.CreatedBy);
+
+            var documentId = await connection.ExecuteScalarAsync<int>(
+                "S_AddEmployeeDocumentApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return new ApiResponse
+            {
+                Status = true,
+                Message = "Employee document added successfully.",
+                Data = new
+                {
+                    DocumentId = documentId
+                }
+            };
+        }
+
+
+
+        public async Task<ApiResponse> GetEmployeeDocuments(
+        GetEmployeeDocumentsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId);
+
+            var documents = (await connection.QueryAsync<dynamic>(
+                "S_GetEmployeeDocumentsApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            )).ToList();
+
+            return new ApiResponse
+            {
+                Status = true,
+                Message = documents.Count > 0
+                    ? "Employee documents fetched successfully."
+                    : "No documents found.",
+                Data = documents
+            };
+        }
+
+
+
+
+        public async Task<ApiResponse> SaveEmployeeBankDetails(
+    SaveEmployeeBankDetailsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@BankName", request.BankName);
+            parameters.Add("@BranchName", request.BranchName);
+            parameters.Add("@AccountHolderName", request.AccountHolderName);
+            parameters.Add("@AccountNumber", request.AccountNumber);
+            parameters.Add("@IFSCCode", request.IFSCCode);
+            parameters.Add("@AccountType", request.AccountType);
+            parameters.Add("@UPIId", request.UPIId);
+            parameters.Add("@IsSalaryAccount", request.IsSalaryAccount);
+            parameters.Add("@CreatedBy", request.CreatedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_SaveEmployeeBankDetailsApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // First result: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null || Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = response?.Message ??
+                              "Unable to save employee bank details.",
+                    Data = null
+                };
+            }
+
+            // Second result: Bank details
+            var bankDetails = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse
+            {
+                Status = true,
+                Message = Convert.ToString(response.Message),
+                Data = bankDetails
+            };
+        }
+
+
+        public async Task<ApiResponse> GetEmployeeBankDetails(
+    int employeeId)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", employeeId);
+
+            var bankDetails = (await connection.QueryAsync<dynamic>(
+                "SP_GetEmployeeBankDetailsApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            )).ToList();
+
+            return new ApiResponse
+            {
+                Status = true,
+                Message = bankDetails.Count > 0
+                    ? "Employee bank details fetched successfully."
+                    : "No bank details found.",
+                Data = bankDetails
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeesByBranchIds(
+    GetEmployeesByBranchIdsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@BranchIds",
+                request.BranchIds,
+                DbType.String
+            );
+
+            // Do not need to pass Year.
+            // SQL automatically uses current Indian year.
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetEmployeesByBranchIds",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // =========================================================
+            // RESULT SET 1 - Status
+            // =========================================================
+
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null ||
+                Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = response?.Message ??
+                              "Unable to fetch employees.",
+                    Data = null
+                };
+            }
+
+
+            // =========================================================
+            // RESULT SET 2 - Employees
+            // =========================================================
+
+            var employees =
+                (await multi.ReadAsync<dynamic>())
+                .ToList();
+
+
+            // =========================================================
+            // RESULT SET 3 - Leave Details
+            // =========================================================
+
+            var leaveDetails =
+                (await multi.ReadAsync<dynamic>())
+                .ToList();
+
+
+            // =========================================================
+            // Attach LeaveDetails to each employee
+            // =========================================================
+
+            var employeeList = employees
+                .Select(employee =>
+                {
+                    int employeeId =
+                        Convert.ToInt32(employee.EmployeeId);
+
+                    var employeeLeaves = leaveDetails
+                        .Where(leave =>
+                            Convert.ToInt32(leave.EmployeeId)
+                            == employeeId)
+                        .ToList();
+
+                    return new
+                    {
+                        employee.EmployeeId,
+                        employee.EmployeeCode,
+                        employee.UserId,
+
+                        employee.CompanyId,
+                        employee.CompanyName,
+
+                        employee.BranchId,
+                        employee.BranchName,
+
+                        employee.DepartmentId,
+                        employee.DepartmentName,
+
+                        employee.DesignationId,
+                        employee.DesignationName,
+
+                        employee.ShiftId,
+                        employee.ShiftName,
+
+                        employee.ReportingManagerId,
+                        employee.ReportingManagerCode,
+                        employee.ReportingManagerName,
+
+                        employee.FirstName,
+                        employee.MiddleName,
+                        employee.LastName,
+                        employee.EmployeeName,
+
+                        employee.Gender,
+                        employee.DOB,
+                        employee.MaritalStatus,
+                        employee.BloodGroup,
+
+                        employee.OfficialEmail,
+                        employee.PersonalEmail,
+
+                        employee.MobileNo,
+                        employee.AlternateMobileNo,
+
+                        employee.JoiningDate,
+                        employee.ConfirmationDate,
+
+                        employee.EmployeeType,
+                        employee.EmploymentStatus,
+
+                        employee.ProfilePhoto,
+                        employee.Signature,
+
+                        employee.AadhaarNo,
+                        employee.PANNo,
+                        employee.UANNo,
+                        employee.PFNo,
+                        employee.ESICNo,
+
+                        employee.EmployeeIsActive,
+
+                        employee.LoginUserId,
+                        employee.UserName,
+                        employee.UserEmail,
+
+                        employee.RoleId,
+                        employee.IsFirstLogin,
+                        employee.UserIsActive,
+
+                        employee.LastLogin,
+                        employee.PasswordChangedDate,
+
+                        employee.RoleName,
+                        employee.RoleDescription,
+
+                        employee.CreatedBy,
+                        employee.CreatedDate,
+                        employee.ModifiedBy,
+                        employee.ModifiedDate,
+
+                        // =============================================
+                        // Leave Details
+                        // =============================================
+                        LeaveDetails = employeeLeaves
+                    };
+                })
+                .ToList();
+
+
+            // =========================================================
+            // Final Response
+            // =========================================================
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = Convert.ToString(response.Message),
+                Data = employeeList
+            };
+        }
+
+
+        public async Task<object> GetEmployeeUpdatePermissions(
+        GetEmployeeUpdatePermissionsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetEmployeeUpdatePermissions",
+                new
+                {
+                    EmployeeId = request.EmployeeId
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch employee update permissions.",
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+        public async Task<object> UpdateEmployeeUpdatePermission(
+    UpdateEmployeeUpdatePermissionRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            // Validate enum value
+            if (!Enum.IsDefined(
+                typeof(EmployeeUpdatePermissionType),
+                request.Type))
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Invalid Type. Use Address, Bank or Document.",
+                    Data = (object?)null
+                };
+            }
+
+            // Convert enum to string for stored procedure
+            string type = request.Type.ToString();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_UpdateEmployeeUpdatePermission",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+                    Type = type,
+                    IsEmployeeUpdateAllowed = request.IsEmployeeUpdateAllowed
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to update employee permission.",
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Updated permission
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+        public async Task<object> InsertEmployeeSalaryStructure(
+    InsertEmployeeSalaryStructureRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_InsertEmployeeSalaryStructureApp",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+
+                    BasicSalary = request.BasicSalary,
+
+                    HRA = request.HRA,
+                    TA = request.TA,
+                    DA = request.DA,
+
+                    ConveyanceAllowance =
+                        request.ConveyanceAllowance,
+
+                    MedicalAllowance =
+                        request.MedicalAllowance,
+
+                    SpecialAllowance =
+                        request.SpecialAllowance,
+
+                    OtherAllowance =
+                        request.OtherAllowance,
+
+                    PFEmployee =
+                        request.PFEmployee,
+
+                    ESICEmployee =
+                        request.ESICEmployee,
+
+                    ProfessionalTax =
+                        request.ProfessionalTax,
+
+                    TDS =
+                        request.TDS,
+
+                    OtherDeduction =
+                        request.OtherDeduction,
+
+                    EffectiveFrom =
+                        request.EffectiveFrom,
+
+                    CreatedBy =
+                        request.CreatedBy
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to create employee salary structure.",
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+        public async Task<object> GetEmployeeSalaryStructure(int employeeId)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeSalaryStructureApp",
+                new
+                {
+                    EmployeeId = employeeId
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch employee salary.",
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Salary Details
+            var data = await multi.ReadAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+        public async Task<object> GenerateMonthlySalary(
+        GenerateMonthlySalaryRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.GetEmployeeSalaryStructure",
+                new
+                {
+                    SalaryMonth = request.SalaryMonth,
+                    SalaryYear = request.SalaryYear,
+                    CreatedBy = request.CreatedBy
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to generate monthly salary.",
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Generated salary records
+            var data = await multi.ReadAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+
+
+        public async Task<object> GetEmployeeSalaryMonthWise(
+        GetEmployeeSalaryMonthWiseRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var data = await connection.QueryAsync(
+                "S_GetEmployeeSalaryMonthWise",
+                new
+                {
+                    SalaryMonth = request.SalaryMonth,
+                    SalaryYear = request.SalaryYear,
+                    EmployeeId = request.EmployeeId
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            var result = data.ToList();
+
+            if (!result.Any())
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "No salary found for the selected month and year.",
+                    Data = new List<object>()
+                };
+            }
+
+            return new
+            {
+                Status = 1,
+                Message = "Employee salary fetched successfully.",
+                Data = result
+            };
+        }
+
+
+
+        public async Task<string?> GenerateSalarySlip(
+        SalarySlipRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var salary = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "S_GetEmployeeSalaryMonthWise",
+                new
+                {
+                    SalaryMonth = request.SalaryMonth,
+                    SalaryYear = request.SalaryYear,
+                    EmployeeId = request.EmployeeId
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            if (salary == null)
+            {
+                return null;
+            }
+
+            var templatePath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "Templates",
+                "SalarySlip.html"
+            );
+
+            if (!File.Exists(templatePath))
+            {
+                throw new FileNotFoundException(
+                    "Salary slip template not found.",
+                    templatePath
+                );
+            }
+
+            var html = await File.ReadAllTextAsync(templatePath);
+
+            html = html
+                .Replace("{{SalaryId}}", Convert.ToString(salary.SalaryId) ?? "")
+                .Replace("{{EmployeeId}}", Convert.ToString(salary.EmployeeId) ?? "")
+                .Replace("{{EmployeeCode}}", Convert.ToString(salary.EmployeeCode) ?? "")
+                .Replace("{{EmployeeName}}", Convert.ToString(salary.EmployeeName) ?? "")
+                .Replace("{{CompanyName}}", Convert.ToString(salary.CompanyName) ?? "")
+                .Replace("{{BranchName}}", Convert.ToString(salary.BranchName) ?? "")
+
+                .Replace("{{SalaryMonth}}", Convert.ToString(salary.SalaryMonth) ?? "")
+                .Replace("{{SalaryMonthName}}", Convert.ToString(salary.SalaryMonthName) ?? "")
+                .Replace("{{SalaryYear}}", Convert.ToString(salary.SalaryYear) ?? "")
+                .Replace("{{SalaryPeriod}}", Convert.ToString(salary.SalaryPeriod) ?? "")
+
+                .Replace("{{WorkingDays}}", Convert.ToString(salary.WorkingDays) ?? "0")
+                .Replace("{{PresentDays}}", Convert.ToString(salary.PresentDays) ?? "0")
+                .Replace("{{PaidLeaveDays}}", Convert.ToString(salary.PaidLeaveDays) ?? "0")
+                .Replace("{{UnpaidLeaveDays}}", Convert.ToString(salary.UnpaidLeaveDays) ?? "0")
+                .Replace("{{AbsentDays}}", Convert.ToString(salary.AbsentDays) ?? "0")
+                .Replace("{{PayableDays}}", Convert.ToString(salary.PayableDays) ?? "0")
+
+                .Replace("{{BasicSalary}}", FormatAmount(salary.BasicSalary))
+                .Replace("{{HRA}}", FormatAmount(salary.HRA))
+                .Replace("{{TA}}", FormatAmount(salary.TA))
+                .Replace("{{DA}}", FormatAmount(salary.DA))
+                .Replace("{{ConveyanceAllowance}}", FormatAmount(salary.ConveyanceAllowance))
+                .Replace("{{MedicalAllowance}}", FormatAmount(salary.MedicalAllowance))
+                .Replace("{{SpecialAllowance}}", FormatAmount(salary.SpecialAllowance))
+                .Replace("{{OtherAllowance}}", FormatAmount(salary.OtherAllowance))
+
+                .Replace("{{GrossSalary}}", FormatAmount(salary.GrossSalary))
+
+                .Replace("{{PFEmployee}}", FormatAmount(salary.PFEmployee))
+                .Replace("{{ESICEmployee}}", FormatAmount(salary.ESICEmployee))
+                .Replace("{{ProfessionalTax}}", FormatAmount(salary.ProfessionalTax))
+                .Replace("{{TDS}}", FormatAmount(salary.TDS))
+                .Replace("{{OtherDeduction}}", FormatAmount(salary.OtherDeduction))
+
+                .Replace("{{TotalDeduction}}", FormatAmount(salary.TotalDeduction))
+                .Replace("{{NetSalary}}", FormatAmount(salary.NetSalary))
+
+                .Replace(
+                    "{{PaymentStatus}}",
+                    Convert.ToString(salary.PaymentStatus) ?? "Pending"
+                )
+
+                .Replace(
+                    "{{GeneratedDate}}",
+                    FormatDate(salary.GeneratedDate)
+                )
+
+                .Replace(
+                    "{{NetSalaryInWords}}",
+                    NumberToWords(
+                        Convert.ToDecimal(salary.NetSalary)
+                    )
+                );
+
+            return html;
+        }
+
+        private string FormatAmount(object? amount)
+        {
+            if (amount == null)
+                return "0.00";
+
+            if (decimal.TryParse(Convert.ToString(amount), out decimal value))
+                return value.ToString("N2");
+
+            return "0.00";
+        }
+
+        private string FormatDate(object? date)
+        {
+            if (date == null)
+                return "";
+
+            if (DateTime.TryParse(Convert.ToString(date), out DateTime dateValue))
+                return dateValue.ToString("dd-MM-yyyy");
+
+            return "";
+        }
+
+        private string NumberToWords(decimal number)
+        {
+            if (number == 0)
+                return "Zero";
+
+            string[] ones = { "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" };
+            string[] tens = { "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety" };
+            string[] scales = { "", "Thousand", "Million", "Billion", "Trillion" };
+
+            long integerPart = (long)number;
+            decimal fractionalPart = number - integerPart;
+
+            string words = "";
+
+            if (integerPart == 0)
+                words = "Zero";
+            else
+            {
+                int scaleIndex = 0;
+                while (integerPart > 0)
+                {
+                    int groupValue = (int)(integerPart % 1000);
+                    if (groupValue > 0)
+                    {
+                        words = ConvertGroupToWords(groupValue, ones, tens) +
+                                (scaleIndex > 0 ? " " + scales[scaleIndex] : "") +
+                                (words.Length > 0 ? " " + words : "");
+                    }
+                    integerPart /= 1000;
+                    scaleIndex++;
+                }
+            }
+
+            if (fractionalPart > 0)
+            {
+                words += " and " + ((int)(fractionalPart * 100)) + " Paise";
+            }
+
+            return words.Trim();
+        }
+
+        private string ConvertGroupToWords(int number, string[] ones, string[] tens)
+        {
+            string result = "";
+
+            int hundreds = number / 100;
+            int remainder = number % 100;
+            int tensDigit = remainder / 10;
+            int onesDigit = remainder % 10;
+
+            if (hundreds > 0)
+                result += ones[hundreds] + " Hundred";
+
+            if (remainder > 0)
+            {
+                if (result.Length > 0)
+                    result += " ";
+
+                if (tensDigit == 1)
+                {
+                    string[] teens = { "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen" };
+                    result += teens[onesDigit];
+                }
+                else
+                {
+                    result += tens[tensDigit];
+                    if (onesDigit > 0)
+                        result += " " + ones[onesDigit];
+                }
+            }
+
+            return result;
+        }
+
+
+
+        public async Task<object> GetAttendanceLogs(
+        GetAttendanceLogsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetAttendanceLogsApp",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+                    FromDate = request.FromDate,
+                    ToDate = request.ToDate,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result set 1 - pagination information
+            var response =
+                await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch attendance logs.",
+                    Data = new List<object>()
+                };
+            }
+
+            // Result set 2 - attendance logs
+            var data =
+                (await multi.ReadAsync()).ToList();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+
+                PageNumber = response.PageNumber,
+                PageSize = response.PageSize,
+                TotalRecords = response.TotalRecords,
+                TotalPages = response.TotalPages,
+
+                FromDate = response.FromDate,
+                ToDate = response.ToDate,
+
+                Data = data
             };
         }
     }

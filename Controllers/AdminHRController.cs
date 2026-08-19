@@ -1,0 +1,601 @@
+using HRManagement.API.Interfaces;
+using HRManagement.API.Models;
+using HRManagement.API.Models.AdminHR;
+using HRManagement.API.Models.Attendance;
+using HRManagement.API.Models.Branch;
+using HRManagement.API.Models.Department;
+using HRManagement.API.Models.Designation;
+using HRManagement.API.Models.Employee;
+using HRManagement.API.Models.Leave;
+using HRManagement.API.Models.OTP;
+using HRManagement.API.Models.Request;
+using HRManagement.API.Models.Requests;
+using HRManagement.API.Repository;
+using HRManagement.API.Service;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HRManagement.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AdminHrController : ControllerBase
+    {
+        private readonly IEmployeeRepository _employeeRepository;
+        private readonly IHtmlToPdfService _htmlToPdfService;
+        private readonly IAdminHRRepository _adminHrRepository;
+        private readonly INotificationRepository _notificationRepository;
+
+        private readonly FirebaseNotificationService _firebaseNotificationService;
+
+        public AdminHrController(
+        IEmployeeRepository employeeRepository,
+        IHtmlToPdfService htmlToPdfService,
+        IAdminHRRepository adminHrRepository,
+        INotificationRepository notificationRepository,
+        FirebaseNotificationService firebaseNotificationService)
+        {
+            _employeeRepository = employeeRepository;
+            _htmlToPdfService = htmlToPdfService;
+            _adminHrRepository = adminHrRepository;
+            _notificationRepository = notificationRepository;
+            _firebaseNotificationService = firebaseNotificationService;
+        }
+
+        [HttpPost("GetEmployees")]
+        public async Task<IActionResult> GetEmployees(EmployeeFilterRequest request)
+        {
+            var response = await _employeeRepository.GetEmployees(request);
+            return Ok(response);
+        }
+
+        [HttpPost("AllocateEmployeeLeave")]
+        public async Task<IActionResult> AllocateEmployeeLeave([FromBody] AllocateEmployeeLeaveRequest request)
+        {
+            var response = await _employeeRepository.AllocateEmployeeLeave(request);
+            return Ok(response);
+        }
+
+        [HttpPost("ApproveRejectLeave")]
+        public async Task<IActionResult> ApproveRejectLeave(
+    [FromBody] ApproveRejectLeaveRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new
+                    {
+                        Status = 0,
+                        Message = "Request is required."
+                    });
+                }
+
+                var response =
+                    await _employeeRepository.ApproveRejectLeave(request);
+
+                if (response == null || response.Status == 0)
+                {
+                    return Ok(response);
+                }
+
+                // Get EmployeeId from leave application
+                var employeeId =
+      await _notificationRepository.GetEmployeeIdByLeaveApplication(
+          request.LeaveApplicationId);
+
+                if (employeeId <= 0)
+                {
+                    return Ok(response);
+                }
+
+                // Get ONLY this employee's FCM token
+                var fcmToken =
+                    await _notificationRepository
+                        .GetEmployeeFCMToken(employeeId);
+
+                if (!string.IsNullOrWhiteSpace(fcmToken))
+                {
+                    string title =
+                        request.Status.Equals(
+                            "Approved",
+                            StringComparison.OrdinalIgnoreCase)
+                            ? "Leave Approved"
+                            : "Leave Rejected";
+
+                    string message =
+                        request.Status.Equals(
+                            "Approved",
+                            StringComparison.OrdinalIgnoreCase)
+                            ? "Your leave application has been approved."
+                            : "Your leave application has been rejected.";
+
+                    await _firebaseNotificationService.SendNotification(
+                        fcmToken,
+                        title,
+                        message);
+                }
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("GetEmployeesBranchWise")]
+        public async Task<IActionResult> GetEmployeesBranchWise([FromBody] GetEmployeesBranchWiseRequest request)
+        {
+            var response = await _employeeRepository.GetEmployeesBranchWise(request);
+            return Ok(response);
+        }
+
+        [HttpPost("GetBranchesByCompany")]
+        public async Task<IActionResult> GetBranchesByCompany([FromBody] GetBranchesByCompanyRequest request)
+        {
+            var response = await _employeeRepository.GetBranchesByCompany(request);
+            return Ok(response);
+        }
+
+        [HttpPost("GetAttendanceDashboard")]
+        public async Task<IActionResult> GetAttendanceDashboard([FromBody] GetAttendanceDashboardRequest request)
+        {
+            var response = await _employeeRepository.GetAttendanceDashboard(request);
+            return Ok(response);
+        }
+
+        [HttpPost("AddEmployee")]
+        public async Task<IActionResult> AddEmployee([FromBody] AddEmployeeRequest request)
+        {
+            var result = await _employeeRepository.AddEmployee(request);
+            return Ok(result);
+        }
+
+
+        [HttpGet("GetAdminHRDetails")]
+        public async Task<IActionResult> GetAdminHrDetails([FromQuery] int? userId)
+        {
+            var request = new GetAdminHRDetailsRequest
+            {
+                UserId = userId
+            };
+
+            var response = await _employeeRepository.GetAdminHRDetails(request);
+
+            return Ok(response);
+        }
+
+
+
+
+        [HttpGet("GetDepartments")]
+        public async Task<IActionResult> GetDepartments([FromQuery] GetDepartmentsRequest request)
+        {
+            var response = await _employeeRepository.GetDepartments(request);
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetDesignations")]
+        public async Task<IActionResult> GetDesignations([FromQuery] GetDesignationsRequest request)
+        {
+            var response = await _employeeRepository.GetDesignations(request);
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetEmployeeLeaveApplications")]
+        public async Task<IActionResult> GetEmployeeLeaveApplications(
+        [FromQuery] int? employeeId = null,
+        [FromQuery] DateTime? fromDate = null,
+        [FromQuery] DateTime? toDate = null,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 50)
+        {
+            var request = new GetEmployeeLeaveApplicationsRequest
+            {
+                EmployeeId = employeeId,
+                FromDate = fromDate,
+                ToDate = toDate,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+
+            var response =
+                await _adminHrRepository.GetEmployeeLeaveApplications(request);
+
+            return Ok(response);
+        }
+
+
+
+        [HttpPost("UpdateOTPSettings")]
+        public async Task<IActionResult> UpdateOTPSettings(
+        [FromBody] UpdateOTPSettingsRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (request.OTPSettingId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "OTP Setting Id is required."
+                });
+            }
+
+            if (request.OTPLength <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "OTP Length must be greater than 0."
+                });
+            }
+            var response = await _adminHrRepository.UpdateOTPSettings(request);
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetEmployeeLogiOTPLengthList")]
+        public async Task<IActionResult> GetEmployeeOTPList()
+        {
+            var response = await _adminHrRepository.GetEmployeeOTPList();
+
+            return Ok(response);
+        }
+
+
+
+        [HttpPost("GetTodayEmployeesByStatus")]
+        public async Task<IActionResult> GetTodayEmployeesByStatus(
+        [FromBody] GetTodayEmployeesByStatusRequest request)
+        {
+            if (request == null ||
+                string.IsNullOrWhiteSpace(request.Status))
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Status is required."
+                });
+            }
+
+            var allowedStatuses = new[]
+            {
+            "OnLeave",
+            "AbsentToday",
+            "PresentToday",
+            "AllEmployees"
+            };
+
+            if (!allowedStatuses.Contains(
+                request.Status,
+                StringComparer.OrdinalIgnoreCase))
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message =
+                        "Invalid status. Use OnLeave, AbsentToday or PresentToday."
+                });
+            }
+
+            var response =
+                await _adminHrRepository.GetTodayEmployeesByStatus(request);
+
+            return Ok(response);
+        }
+
+
+        [HttpGet("GetEmployeesByBranchIds")]
+        public async Task<IActionResult> GetEmployeesByBranchIds(
+        [FromQuery] string branchIds)
+        {
+            if (string.IsNullOrWhiteSpace(branchIds))
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "BranchIds are required."
+                });
+            }
+
+            var request = new GetEmployeesByBranchIdsRequest
+            {
+                BranchIds = branchIds
+            };
+
+            var response =
+                await _employeeRepository.GetEmployeesByBranchIds(request);
+
+            return Ok(response);
+        }
+
+
+        [HttpPost("UpdateEmployeeUpdatePermission")]
+        public async Task<IActionResult> UpdateEmployeeUpdatePermission(
+        [FromBody] UpdateEmployeeUpdatePermissionRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (request.EmployeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EmployeeId is required."
+                });
+            }
+
+            var response =
+                await _employeeRepository.UpdateEmployeeUpdatePermission(request);
+
+            return Ok(response);
+        }
+
+        [HttpPost("InsertEmployeeSalaryStructure")]
+        public async Task<IActionResult> InsertEmployeeSalaryStructure(
+        [FromBody] InsertEmployeeSalaryStructureRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (request.EmployeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EmployeeId is required."
+                });
+            }
+
+            if (request.BasicSalary < 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Basic salary cannot be negative."
+                });
+            }
+
+            if (request.EffectiveFrom == default)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EffectiveFrom is required."
+                });
+            }
+
+            var response =
+                await _employeeRepository.InsertEmployeeSalaryStructure(request);
+
+            return Ok(response);
+        }
+
+        [HttpGet("GetEmployeeSalaryStructure")]
+        public async Task<IActionResult> GetEmployeeSalaryStructure(
+        [FromQuery] int employeeId)
+        {
+            if (employeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EmployeeId is required."
+                });
+            }
+
+            var response =
+                await _employeeRepository.GetEmployeeSalaryStructure(employeeId);
+
+            return Ok(response);
+        }
+
+        [HttpPost("GenerateMonthlySalary")]
+        public async Task<IActionResult> GenerateMonthlySalary(
+        [FromBody] GenerateMonthlySalaryRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (request.SalaryMonth.HasValue &&
+                (request.SalaryMonth < 1 || request.SalaryMonth > 12))
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "SalaryMonth must be between 1 and 12."
+                });
+            }
+
+            if (request.SalaryYear.HasValue &&
+                request.SalaryYear < 2000)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Invalid SalaryYear."
+                });
+            }
+
+            var response =
+                await _employeeRepository.GenerateMonthlySalary(request);
+
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetEmployeeSalaryMonthWise")]
+        public async Task<IActionResult> GetEmployeeSalaryMonthWise(
+        [FromQuery] GetEmployeeSalaryMonthWiseRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (request.SalaryMonth < 1 || request.SalaryMonth > 12)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "SalaryMonth must be between 1 and 12."
+                });
+            }
+
+            if (request.SalaryYear < 2000)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Invalid SalaryYear."
+                });
+            }
+
+            if (request.EmployeeId.HasValue &&
+                request.EmployeeId.Value <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Invalid EmployeeId."
+                });
+            }
+
+            var response =
+                await _employeeRepository.GetEmployeeSalaryMonthWise(request);
+
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GenerateSalarySlip")]
+        public async Task<IActionResult> GenerateSalarySlip(
+        [FromQuery] SalarySlipRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (request.EmployeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EmployeeId is required."
+                });
+            }
+
+            if (request.SalaryMonth < 1 ||
+                request.SalaryMonth > 12)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "SalaryMonth must be between 1 and 12."
+                });
+            }
+
+            if (request.SalaryYear < 2000)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Invalid SalaryYear."
+                });
+            }
+
+            var html =
+                await _employeeRepository.GenerateSalarySlip(request);
+
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return NotFound(new
+                {
+                    Status = 0,
+                    Message =
+                        "Salary record not found for the selected employee and month."
+                });
+            }
+
+            var pdf = await _htmlToPdfService.ConvertAsync(html);
+            var fileName = $"SalarySlip_{request.EmployeeId}_{request.SalaryYear}_{request.SalaryMonth:D2}.pdf";
+
+            return File(pdf, "application/pdf", fileName);
+        }
+
+
+
+        [HttpGet("GetAttendanceLogs")]
+        public async Task<IActionResult> GetAttendanceLogs(
+        [FromQuery] GetAttendanceLogsRequest request)
+        {
+            try
+            {
+                var result =
+                    await _employeeRepository.GetAttendanceLogs(request);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(
+                    500,
+                    new
+                    {
+                        Status = 0,
+                        Message = ex.Message
+                    }
+                );
+            }
+        }
+
+
+    }
+}

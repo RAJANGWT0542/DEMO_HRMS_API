@@ -1,7 +1,14 @@
 using HRManagement.API.Models;
+using HRManagement.API.Models.AdminHR;
+using HRManagement.API.Models.Attendance;
+using HRManagement.API.Models.Branch;
 using HRManagement.API.Models.Common;
+using HRManagement.API.Models.Department;
+using HRManagement.API.Models.Designation;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
+using HRManagement.API.Models.Request;
+using HRManagement.API.Models.Requests;
 
 namespace HRManagement.API.Interfaces
 {
@@ -16,5 +23,32 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> GetEmployeeLeaveDashboard(GetEmployeeLeaveDashboardRequest request);
         Task<ApiResponse<dynamic>> ApproveRejectLeave(ApproveRejectLeaveRequest request);
         Task<ApiResponse<dynamic>> GetEmployeeLeaveStatus(GetEmployeeLeaveStatusRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeesBranchWise(GetEmployeesBranchWiseRequest request);
+        Task<ApiResponse<dynamic>> GetBranchesByCompany(GetBranchesByCompanyRequest request);
+        Task<ApiResponse<dynamic>> GetAttendanceDashboard(GetAttendanceDashboardRequest request);
+        Task<ApiResponse<dynamic>> AddEmployee(AddEmployeeRequest request);
+        Task<ApiResponse<dynamic>> GetAdminHRDetails(GetAdminHRDetailsRequest request);
+        Task<ApiResponse<dynamic>> GetDepartments(GetDepartmentsRequest request);
+        Task<ApiResponse<dynamic>> GetDesignations(GetDesignationsRequest request);
+        Task<ApiResponse<dynamic>> UpdateEmployeeAddress(UpdateEmployeeAddressRequest request);
+        Task<ApiResponse<dynamic>> UpdateEmployeeBankDetails(UpdateEmployeeBankDetailsRequest request);
+        Task<ApiResponse> InsertEmployeeEducation(InsertEmployeeEducationRequest request);
+        Task<ApiResponse> GetEmployeeEducation(GetEmployeeEducationRequest request);
+        Task<ApiResponse> AddEmployeeDocument(AddEmployeeDocumentRequest request);
+        Task<ApiResponse> GetEmployeeDocuments(GetEmployeeDocumentsRequest request);
+        Task<ApiResponse> SaveEmployeeBankDetails(SaveEmployeeBankDetailsRequest request);
+        Task<ApiResponse> GetEmployeeBankDetails(int employeeId);
+        Task<ApiResponse<dynamic>> GetEmployeesByBranchIds(GetEmployeesByBranchIdsRequest request);
+        Task<object> GetEmployeeUpdatePermissions(GetEmployeeUpdatePermissionsRequest request);
+        Task<object> UpdateEmployeeUpdatePermission(UpdateEmployeeUpdatePermissionRequest request);
+        Task<object> InsertEmployeeSalaryStructure(InsertEmployeeSalaryStructureRequest request);
+        Task<object> GetEmployeeSalaryStructure(int employeeId);
+        Task<object> GenerateMonthlySalary(GenerateMonthlySalaryRequest request);
+
+        Task<object> GetEmployeeSalaryMonthWise(GetEmployeeSalaryMonthWiseRequest request);
+        Task<string?> GenerateSalarySlip(SalarySlipRequest request);
+        Task<object> GetAttendanceLogs(GetAttendanceLogsRequest request);
+
+
     }
 }

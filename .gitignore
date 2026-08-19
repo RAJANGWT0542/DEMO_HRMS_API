@@ -1,0 +1,6 @@
+firebase-service-account.json
+
+# Generated build output and local IDE metadata
+bin/
+obj/
+Library/

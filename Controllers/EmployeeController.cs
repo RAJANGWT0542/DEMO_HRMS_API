@@ -1,5 +1,5 @@
 using HRManagement.API.Interfaces;
-using HRManagement.API.Models;
+using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
 using Microsoft.AspNetCore.Mvc;
@@ -11,25 +11,22 @@ namespace HRManagement.API.Controllers
     public class EmployeeController : ControllerBase
     {
         private readonly IEmployeeRepository _employeeRepository;
+        private readonly IAttendanceRepository _attendanceRepository;
 
-        public EmployeeController(IEmployeeRepository employeeRepository)
+        public EmployeeController(IEmployeeRepository employeeRepository, IAttendanceRepository attendanceRepository)
         {
             _employeeRepository = employeeRepository;
+            _attendanceRepository = attendanceRepository;
         }
-
-        [HttpPost("GetEmployeeDetails")]
-        public async Task<IActionResult> GetEmployeeDetails(EmployeeDetailsRequest request)
+        [HttpGet("GetEmployeeDetails")]
+        public async Task<IActionResult> GetEmployeeDetails([FromQuery] int employeeId)
         {
+            var request = new EmployeeDetailsRequest
+            {
+                EmployeeId = employeeId
+            };
+
             var response = await _employeeRepository.GetEmployeeDetails(request);
-
-            return Ok(response);
-        }
-
-        [HttpPost("GetEmployees")]
-        public async Task<IActionResult> GetEmployees(EmployeeFilterRequest request)
-        {
-            var response = await _employeeRepository.GetEmployees(request);
-
             return Ok(response);
         }
 
@@ -46,6 +43,7 @@ namespace HRManagement.API.Controllers
             var response = await _employeeRepository.GetAppliedLeaves(request);
             return Ok(response);
         }
+
         [HttpPost("ApplyEmployeeLeave")]
         public async Task<IActionResult> ApplyEmployeeLeave([FromBody] ApplyLeaveRequest request)
         {
@@ -53,29 +51,12 @@ namespace HRManagement.API.Controllers
             return Ok(response);
         }
 
-        [HttpPost("AllocateEmployeeLeave")]
-        public async Task<IActionResult> AllocateEmployeeLeave([FromBody] AllocateEmployeeLeaveRequest request)
-        {
-            var response = await _employeeRepository.AllocateEmployeeLeave(request);
-            return Ok(response);
-        }
-
-
         [HttpPost("GetEmployeeLeaveDashboard")]
-        public async Task<IActionResult> GetEmployeeLeaveDashboard(
-        [FromBody] GetEmployeeLeaveDashboardRequest request)
+        public async Task<IActionResult> GetEmployeeLeaveDashboard([FromBody] GetEmployeeLeaveDashboardRequest request)
         {
             var response = await _employeeRepository.GetEmployeeLeaveDashboard(request);
             return Ok(response);
         }
-
-        [HttpPost("ApproveRejectLeave")]
-        public async Task<IActionResult> ApproveRejectLeave([FromBody] ApproveRejectLeaveRequest request)
-        {
-            var response = await _employeeRepository.ApproveRejectLeave(request);
-            return Ok(response);
-        }
-
 
         [HttpPost("GetEmployeeLeaveStatus")]
         public async Task<IActionResult> GetEmployeeLeaveStatus([FromBody] GetEmployeeLeaveStatusRequest request)
@@ -83,5 +64,145 @@ namespace HRManagement.API.Controllers
             var response = await _employeeRepository.GetEmployeeLeaveStatus(request);
             return Ok(response);
         }
+
+        [HttpPost("CheckInAttendance")]
+        public async Task<IActionResult> CheckInAttendance(
+         [FromBody] CheckInAttendanceRequest request)
+        {
+            var response =
+                await _attendanceRepository.CheckInAttendance(request);
+
+            return Ok(response);
+        }
+
+        [HttpPost("CheckOutAttendance")]
+        public async Task<IActionResult> CheckOutAttendance(
+            [FromBody] CheckOutAttendanceRequest request)
+        {
+            var response =
+                await _attendanceRepository.CheckOutAttendance(request);
+
+            return Ok(response);
+        }
+
+
+
+
+
+        [HttpPost("UpdateEmployeeAddress")]
+        public async Task<IActionResult> UpdateEmployeeAddress([FromBody] UpdateEmployeeAddressRequest request)
+        {
+            var response = await _employeeRepository.UpdateEmployeeAddress(request);
+            return Ok(response);
+        }
+
+
+        [HttpPost("UpdateEmployeeBankDetails")]
+        public async Task<IActionResult> UpdateEmployeeBankDetails([FromBody] UpdateEmployeeBankDetailsRequest request)
+        {
+            var response = await _employeeRepository.UpdateEmployeeBankDetails(request);
+            return Ok(response);
+        }
+
+
+
+        [HttpPost("InsertEmployeeEducation")]
+        public async Task<IActionResult> InsertEmployeeEducation(
+         [FromBody] InsertEmployeeEducationRequest request)
+        {
+            var response =
+                await _employeeRepository.InsertEmployeeEducation(request);
+
+            return Ok(response);
+        }
+
+
+        [HttpPost("AddEmployeeDocument")]
+        public async Task<IActionResult> AddEmployeeDocument(
+        [FromBody] AddEmployeeDocumentRequest request)
+        {
+            var response = await _employeeRepository.AddEmployeeDocument(request);
+
+            return Ok(response);
+        }
+
+
+        [HttpGet("GetEmployeeEducation")]
+        public async Task<IActionResult> GetEmployeeEducation(
+        [FromQuery] int employeeId)
+        {
+            var response = await _employeeRepository.GetEmployeeEducation(
+                new GetEmployeeEducationRequest
+                {
+                    EmployeeId = employeeId
+                });
+
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetEmployeeDocuments")]
+        public async Task<IActionResult> GetEmployeeDocuments(
+        [FromQuery] int employeeId)
+        {
+            var response = await _employeeRepository.GetEmployeeDocuments(
+                new GetEmployeeDocumentsRequest
+                {
+                    EmployeeId = employeeId
+                });
+
+            return Ok(response);
+        }
+
+
+        [HttpPost("SaveEmployeeBankDetails")]
+        public async Task<IActionResult> SaveEmployeeBankDetails(
+        [FromBody] SaveEmployeeBankDetailsRequest request)
+        {
+            var response = await _employeeRepository.SaveEmployeeBankDetails(request);
+
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetEmployeeBankDetails")]
+        public async Task<IActionResult> GetEmployeeBankDetails(
+         [FromQuery] int employeeId)
+        {
+            var response = await _employeeRepository.GetEmployeeBankDetails(
+                employeeId);
+
+            return Ok(response);
+        }
+
+
+
+        [HttpGet("GetEmployeeUpdatePermissions")]
+        public async Task<IActionResult> GetEmployeeUpdatePermissions(
+        [FromQuery] int employeeId)
+        {
+            if (employeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EmployeeId is required."
+                });
+            }
+
+            var request = new GetEmployeeUpdatePermissionsRequest
+            {
+                EmployeeId = employeeId
+            };
+
+            var response =
+                await _employeeRepository.GetEmployeeUpdatePermissions(request);
+
+            return Ok(response);
+        }
+
+
     }
 }

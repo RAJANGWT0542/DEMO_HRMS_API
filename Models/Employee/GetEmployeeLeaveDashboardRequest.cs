@@ -1,9 +1,8 @@
-namespace HRManagement.API.Models.Leave
+public class GetEmployeeLeaveDashboardRequest
 {
-    public class GetEmployeeLeaveDashboardRequest
-    {
-        public int EmployeeId { get; set; }
+    public int? CompanyId { get; set; }
 
-        public int? Year { get; set; }
-    }
+    public int? BranchId { get; set; }
+
+    public string? Year { get; set; }
 }

@@ -19,9 +19,7 @@ namespace HRManagement.API.Repository
         public async Task<ApiResponse<dynamic>> AddCompany(AddCompanyRequest request)
         {
             using var connection = _context.CreateConnection();
-
             var parameter = new DynamicParameters();
-
             parameter.Add("@CompanyCode", request.CompanyCode);
             parameter.Add("@CompanyName", request.CompanyName);
             parameter.Add("@CompanyShortName", request.CompanyShortName);
@@ -100,28 +98,43 @@ namespace HRManagement.API.Repository
             parameter.Add("@BranchCode", request.BranchCode);
             parameter.Add("@BranchName", request.BranchName);
             parameter.Add("@BranchShortName", request.BranchShortName);
+
             parameter.Add("@Email", request.Email);
             parameter.Add("@PhoneNo", request.PhoneNo);
             parameter.Add("@AlternatePhoneNo", request.AlternatePhoneNo);
             parameter.Add("@GSTNo", request.GSTNo);
+
             parameter.Add("@AddressLine1", request.AddressLine1);
             parameter.Add("@AddressLine2", request.AddressLine2);
             parameter.Add("@City", request.City);
             parameter.Add("@State", request.State);
             parameter.Add("@Country", request.Country);
             parameter.Add("@PinCode", request.PinCode);
+
             parameter.Add("@ManagerName", request.ManagerName);
+
             parameter.Add("@IsHeadOffice", request.IsHeadOffice);
             parameter.Add("@IsActive", request.IsActive);
             parameter.Add("@CreatedBy", request.CreatedBy);
             parameter.Add("@BranchType", request.BranchType);
 
+            // New branch location fields
+            parameter.Add("@BranchLatitude", request.BranchLatitude);
+            parameter.Add("@BranchLongitude", request.BranchLongitude);
+            parameter.Add("@BranchAddress", request.BranchAddress);
+
+
             using var multi = await connection.QueryMultipleAsync(
                 "S_InsertBranch",
                 parameter,
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure
+            );
 
-            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            // Result Set 1
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
 
             if (response == null)
             {
@@ -133,24 +146,38 @@ namespace HRManagement.API.Repository
                 };
             }
 
-            int status = Convert.ToInt32(response.Status ?? 0);
+
+            int status =
+                Convert.ToInt32(response.Status ?? 0);
+
 
             if (status == 0)
             {
                 return new ApiResponse<dynamic>
                 {
                     Status = 0,
-                    Message = Convert.ToString(response.Message),
+                    Message =
+                        Convert.ToString(response.Message)
+                        ?? "Unable to add branch.",
+
                     Data = null
                 };
             }
 
-            var branch = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            // Result Set 2
+            var branch =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
 
             return new ApiResponse<dynamic>
             {
-                Status = 1,
-                Message = Convert.ToString(response.Message),
+                Status = status,
+
+                Message =
+                    Convert.ToString(response.Message)
+                    ?? "Branch added successfully.",
+
                 Data = branch
             };
         }
@@ -165,7 +192,6 @@ namespace HRManagement.API.Repository
 
             parameter.Add("@CompanyId", request.CompanyId);
             parameter.Add("@BranchId", request.BranchId);
-            parameter.Add("@DepartmentCode", request.DepartmentCode);
             parameter.Add("@DepartmentName", request.DepartmentName);
             parameter.Add("@DepartmentShortName", request.DepartmentShortName);
             parameter.Add("@DepartmentHead", request.DepartmentHead);
@@ -220,7 +246,6 @@ namespace HRManagement.API.Repository
             var parameter = new DynamicParameters();
 
             parameter.Add("@DepartmentId", request.DepartmentId);
-            parameter.Add("@DesignationCode", request.DesignationCode);
             parameter.Add("@DesignationName", request.DesignationName);
             parameter.Add("@DesignationShortName", request.DesignationShortName);
             parameter.Add("@Description", request.Description);

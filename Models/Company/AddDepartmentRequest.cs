@@ -4,7 +4,6 @@ namespace HRManagement.API.Models.Company
     {
         public int CompanyId { get; set; }
         public int BranchId { get; set; }
-        public string DepartmentCode { get; set; }
         public string DepartmentName { get; set; }
         public string DepartmentShortName { get; set; }
         public int? DepartmentHead { get; set; }

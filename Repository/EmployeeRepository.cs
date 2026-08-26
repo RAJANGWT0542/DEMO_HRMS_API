@@ -1203,16 +1203,19 @@ namespace HRManagement.API.Repository
                 };
             }
 
-            // Convert enum to string for stored procedure
-            string type = request.Type.ToString();
-
             using var multi = await connection.QueryMultipleAsync(
                 "dbo.SP_UpdateEmployeeUpdatePermission",
                 new
                 {
                     EmployeeId = request.EmployeeId,
-                    Type = type,
-                    IsEmployeeUpdateAllowed = request.IsEmployeeUpdateAllowed
+
+                    // 0 = Address
+                    // 1 = Bank
+                    // 2 = Document
+                    Type = (int)request.Type,
+
+                    IsEmployeeUpdateAllowed =
+                        request.IsEmployeeUpdateAllowed
                 },
                 commandType: CommandType.StoredProcedure
             );
@@ -1243,7 +1246,7 @@ namespace HRManagement.API.Repository
 
 
         public async Task<object> InsertEmployeeSalaryStructure(
-    InsertEmployeeSalaryStructureRequest request)
+        InsertEmployeeSalaryStructureRequest request)
         {
             using var connection = _context.CreateConnection();
 
@@ -1682,6 +1685,167 @@ namespace HRManagement.API.Repository
                 FromDate = response.FromDate,
                 ToDate = response.ToDate,
 
+                Data = data
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> DisableEmployee(
+        int employeeId,
+        int? modifiedBy)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@EmployeeId", employeeId);
+            parameter.Add("@ModifiedBy", modifiedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_DisableEmployeeApp",
+                parameter,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            int status = Convert.ToInt32(response.Status ?? 0);
+            string message = Convert.ToString(response.Message) ?? "";
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+
+            var employee = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = status,
+                Message = message,
+                Data = employee
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> EnableEmployee(
+        int employeeId,
+        int? modifiedBy)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameter = new DynamicParameters();
+
+            parameter.Add("@EmployeeId", employeeId);
+            parameter.Add("@ModifiedBy", modifiedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_EnableEmployeeApp",
+                parameter,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            int status = Convert.ToInt32(response.Status ?? 0);
+            string message = Convert.ToString(response.Message) ?? "";
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+
+            var employee = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = status,
+                Message = message,
+                Data = employee
+            };
+        }
+
+
+        public async Task<object> ApplyWorkFromHome(
+    ApplyWorkFromHomeRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_ApplyWorkFromHomeApp",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+                    FromDate = request.FromDate.Date,
+                    ToDate = request.ToDate.Date,
+                    Reason = request.Reason,
+                    CreatedBy = request.CreatedBy
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to submit work from home request.",
+                    Data = (object?)null
+                };
+            }
+
+            // If request was already applied / rejected
+            if (response.Status == 0)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = response.Message,
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Created WFH request
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = 1,
+                Message = response.Message,
                 Data = data
             };
         }

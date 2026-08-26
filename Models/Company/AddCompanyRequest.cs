@@ -25,6 +25,11 @@ namespace HRManagement.API.Models.Company
         public string Currency { get; set; }
         public DateTime FinancialYearStart { get; set; }
         public DateTime FinancialYearEnd { get; set; }
+        public decimal? CompanyLatitude { get; set; }
+
+        public decimal? CompanyLongitude { get; set; }
+
+        public decimal? AttendanceRadiusMeters { get; set; }
         public bool IsActive { get; set; }
         public int? CreatedBy { get; set; }
     }

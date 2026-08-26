@@ -48,6 +48,10 @@ namespace HRManagement.API.Interfaces
         Task<object> GetEmployeeSalaryMonthWise(GetEmployeeSalaryMonthWiseRequest request);
         Task<string?> GenerateSalarySlip(SalarySlipRequest request);
         Task<object> GetAttendanceLogs(GetAttendanceLogsRequest request);
+        Task<ApiResponse<dynamic>> DisableEmployee(int employeeId, int? modifiedBy);
+        Task<ApiResponse<dynamic>> EnableEmployee(int employeeId, int? modifiedBy);
+        Task<object> ApplyWorkFromHome(ApplyWorkFromHomeRequest request);
+
 
 
     }

@@ -1,6 +1,7 @@
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
+using HRManagement.API.Models.Employee;
 using HRManagement.API.Repository;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +13,7 @@ namespace HRManagement.API.Controllers
     {
         private readonly ICommonRepository _commonRepository;
         private readonly IAttendanceRepository _attendanceRepository;
+
 
         public CommonController(
             ICommonRepository commonRepository,
@@ -81,5 +83,53 @@ namespace HRManagement.API.Controllers
             var response = await _commonRepository.GetLeaveTypes();
             return Ok(response);
         }
+
+
+        [HttpGet("GetAllRoles")]
+        public async Task<IActionResult> GetAllRoles()
+        {
+            try
+            {
+                var response = await _commonRepository.GetAllRoles();
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpPost("save-employee-profile-image")]
+        public async Task<IActionResult> SaveEmployeeProfileImage(
+        [FromBody] SaveEmployeeProfileImageRequest request)
+        {
+            try
+            {
+                var result = await _commonRepository
+                    .SaveEmployeeProfileImage(request);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    // Data = (object?)null
+                });
+            }
+        }
+
+
+
+
     }
 }

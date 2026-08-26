@@ -204,5 +204,27 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpPost("apply-work-from-home")]
+        public async Task<IActionResult> ApplyWorkFromHome(
+        [FromBody] ApplyWorkFromHomeRequest request)
+        {
+            try
+            {
+                var result =
+                    await _employeeRepository.ApplyWorkFromHome(request);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
+        }
+
+
     }
 }

@@ -13,6 +13,11 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> UpdateOTPSettings(UpdateOTPSettingsRequest request);
         Task<ApiResponse<dynamic>> GetEmployeeOTPList();
         Task<ApiResponse<dynamic>> GetTodayEmployeesByStatus(GetTodayEmployeesByStatusRequest request);
+        Task<object> GetAllWorkFromHomeRequests(GetWorkFromHomeRequestsRequest request);
+        Task<object> ApproveWorkFromHome(ApproveWorkFromHomeRequest request);
+        Task<object> CreateClientSideEmployeeAllowed(CreateClientSideEmployeeAllowedRequest request);
+        Task<object> GetClientSideEmployeesAllowed(GetClientSideEmployeesAllowedRequest request);
+
 
     }
 }

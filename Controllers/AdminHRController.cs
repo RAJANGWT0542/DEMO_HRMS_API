@@ -3,6 +3,7 @@ using HRManagement.API.Models;
 using HRManagement.API.Models.AdminHR;
 using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Branch;
+using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Department;
 using HRManagement.API.Models.Designation;
 using HRManagement.API.Models.Employee;
@@ -593,6 +594,149 @@ namespace HRManagement.API.Controllers
                         Message = ex.Message
                     }
                 );
+            }
+        }
+
+
+        [HttpPost("DisableEmployeeByEmployeeId")]
+        public async Task<IActionResult> DisableEmployee(
+        [FromQuery] int employeeId,
+        [FromQuery] int? modifiedBy)
+        {
+            try
+            {
+                var result = await _employeeRepository.DisableEmployee(
+                    employeeId,
+                    modifiedBy
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+
+        [HttpPost("EnableEmployeeByEmployeeId")]
+        public async Task<IActionResult> EnableEmployeeByEmployeeId(
+        [FromQuery] int employeeId,
+        [FromQuery] int? modifiedBy)
+        {
+            try
+            {
+                var result = await _employeeRepository.EnableEmployee(
+                    employeeId,
+                    modifiedBy
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+
+        [HttpPost("get-all-work-from-home-requests")]
+        public async Task<IActionResult> GetAllWorkFromHomeRequests(
+        [FromBody] GetWorkFromHomeRequestsRequest request)
+        {
+            try
+            {
+                var result =
+                    await _adminHrRepository.GetAllWorkFromHomeRequests(request);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
+        }
+
+
+        [HttpPost("approve-work-from-home")]
+        public async Task<IActionResult> ApproveWorkFromHome(
+        [FromBody] ApproveWorkFromHomeRequest request)
+        {
+            try
+            {
+                var result = await _adminHrRepository.ApproveWorkFromHome(request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = (object?)null
+                });
+            }
+        }
+
+
+        [HttpPost("client-side-employee-allowed")]
+        public async Task<IActionResult> CreateClientSideEmployeeAllowed(
+        [FromBody] CreateClientSideEmployeeAllowedRequest request)
+        {
+            try
+            {
+                var result = await _adminHrRepository
+                    .CreateClientSideEmployeeAllowed(request);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = (object?)null
+                });
+            }
+        }
+
+
+        [HttpGet("client-side-employees-allowed")]
+        public async Task<IActionResult> GetClientSideEmployeesAllowed(
+    [FromQuery] GetClientSideEmployeesAllowedRequest request)
+        {
+            try
+            {
+                var result = await _adminHrRepository
+                    .GetClientSideEmployeesAllowed(request);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = (object?)null
+                });
             }
         }
 

@@ -59,7 +59,7 @@ namespace HRManagement.API.Repository
 
 
         public async Task<ApiResponse<dynamic>> GetEmployeeLeaveApplications(
-    GetEmployeeLeaveApplicationsRequest request)
+        GetEmployeeLeaveApplicationsRequest request)
         {
             using var connection = _context.CreateConnection();
 
@@ -191,6 +191,213 @@ namespace HRManagement.API.Repository
                 Status = 1,
                 Message = "Employee list fetched successfully.",
                 Data = records
+            };
+        }
+
+
+        public async Task<object> GetAllWorkFromHomeRequests(
+        GetWorkFromHomeRequestsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetAllWorkFromHomeRequestsApp",
+                new
+                {
+                    AppliedFromDate = request.AppliedFromDate?.Date,
+                    AppliedToDate = request.AppliedToDate?.Date,
+                    IsApproved = request.IsApproved,
+                    EmployeeId = request.EmployeeId
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch work from home requests.",
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: WFH requests
+            var data = (await multi.ReadAsync()).ToList();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+
+        public async Task<object> ApproveWorkFromHome(
+        ApproveWorkFromHomeRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_ApproveWorkFromHomeApp",
+                new
+                {
+                    WorkFromHomeId = request.WorkFromHomeId,
+                    ApprovedBy = request.ApprovedBy,
+                    ActionType = request.ActionType
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to process work from home request.",
+                    Data = (object?)null
+                };
+            }
+
+            // Validation error / already approved / already rejected
+            if (response.Status == 0)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = response.Message,
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Updated WFH request
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+        public async Task<object> CreateClientSideEmployeeAllowed(
+        CreateClientSideEmployeeAllowedRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_CreateClientSideEmployeeAllowedApp",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+                    HospitalId = request.HospitalId,
+                    HospitalName = request.HospitalName,
+                    FromDate = request.FromDate.Date,
+                    ToDate = request.ToDate.Date,
+                    IsAllowed = request.IsAllowed,
+                    IsActive = request.IsActive,
+                    Reason = request.Reason,
+                    CreatedBy = request.CreatedBy
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to create employee hospital service permission.",
+                    Data = (object?)null
+                };
+            }
+
+            // Validation / duplicate error
+            if (response.Status == 0)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = response.Message,
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Created permission
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
+            };
+        }
+
+
+        public async Task<object> GetClientSideEmployeesAllowed(
+        GetClientSideEmployeesAllowedRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetClientSideEmployeesAllowedApp",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+                    HospitalId = request.HospitalId,
+                    IsAllowed = request.IsAllowed,
+                    FromDate = request.FromDate?.Date,
+                    ToDate = request.ToDate?.Date
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to fetch employee hospital permissions.",
+                    Data = new List<object>()
+                };
+            }
+
+            // Validation / error
+            if (response.Status == 0)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = response.Message,
+                    Data = new List<object>()
+                };
+            }
+
+            // Result 2: Permission List
+            var data = (await multi.ReadAsync()).ToList();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
             };
         }
 

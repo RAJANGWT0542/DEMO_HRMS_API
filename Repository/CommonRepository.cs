@@ -2,6 +2,7 @@ using Dapper;
 using HRManagement.API.Data;
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Common;
+using HRManagement.API.Models.Employee;
 using System.Data;
 
 namespace HRManagement.API.Repository
@@ -88,6 +89,81 @@ namespace HRManagement.API.Repository
                 Status = 1,
                 Message = Convert.ToString(response.Message),
                 Data = leaveTypes
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetAllRoles()
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetAllRolesApp",
+                commandType: CommandType.StoredProcedure
+            );
+
+            var roles = (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = roles.Count > 0
+                    ? "Roles fetched successfully."
+                    : "No roles found.",
+                Data = roles
+            };
+        }
+
+        public async Task<object> SaveEmployeeProfileImage(
+        SaveEmployeeProfileImageRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_SaveEmployeeProfileImageApp",
+                new
+                {
+                    EmployeeId = request.EmployeeId,
+                    ProfileImageBase64 = request.ProfileImageBase64,
+                    ContentType = request.ContentType,
+                    FileName = request.FileName,
+                    CreatedBy = request.CreatedBy
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync();
+
+            if (response == null)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Unable to save profile image.",
+                    Data = (object?)null
+                };
+            }
+
+            // Error response
+            if (response.Status == 0)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = response.Message,
+                    Data = (object?)null
+                };
+            }
+
+            // Result 2: Profile image data
+            var data = await multi.ReadFirstOrDefaultAsync();
+
+            return new
+            {
+                Status = response.Status,
+                Message = response.Message,
+                Data = data
             };
         }
 

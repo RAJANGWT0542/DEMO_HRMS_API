@@ -44,6 +44,9 @@ namespace HRManagement.API.Repository
             parameter.Add("@FinancialYearEnd", request.FinancialYearEnd);
             parameter.Add("@IsActive", request.IsActive);
             parameter.Add("@CreatedBy", request.CreatedBy);
+            parameter.Add("@CompanyLatitude", request.CompanyLatitude);
+            parameter.Add("@CompanyLongitude", request.CompanyLongitude);
+            parameter.Add("@AttendanceRadiusMeters", request.AttendanceRadiusMeters);
 
             using var multi = await connection.QueryMultipleAsync(
                 "S_InsertCompany",
@@ -251,6 +254,7 @@ namespace HRManagement.API.Repository
             parameter.Add("@Description", request.Description);
             parameter.Add("@IsActive", request.IsActive);
             parameter.Add("@CreatedBy", request.CreatedBy);
+
 
             using var multi = await connection.QueryMultipleAsync(
                 "S_InsertDesignation",

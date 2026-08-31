@@ -18,6 +18,8 @@ namespace HRManagement.API.Interfaces
         Task<object> CreateClientSideEmployeeAllowed(CreateClientSideEmployeeAllowedRequest request);
         Task<object> GetClientSideEmployeesAllowed(GetClientSideEmployeesAllowedRequest request);
 
+        Task<ApiResponse<dynamic>> UpdateEmployeeModifyAllowed(UpdateEmployeeModifyAllowedRequest request);
+
 
     }
 }

@@ -64,5 +64,8 @@ namespace HRManagement.API.Repository
                 Data = result
             };
         }
+
+
+
     }
 }

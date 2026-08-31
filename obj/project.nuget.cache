@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "cXAIH0EWsg8=",
+  "dgSpecHash": "1oYEvVTgkrM=",
   "success": true,
   "projectFilePath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/HRManagement.API/HRManagement.API.csproj",
   "expectedPackageFiles": [
@@ -13,6 +13,7 @@
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/google.apis/1.75.0/google.apis.1.75.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/google.apis.auth/1.75.0/google.apis.auth.1.75.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/google.apis.core/1.75.0/google.apis.core.1.75.0.nupkg.sha512",
+    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/log4net/3.4.0/log4net.3.4.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.aspnetcore.openapi/8.0.25/microsoft.aspnetcore.openapi.8.0.25.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.bcl.asyncinterfaces/6.0.0/microsoft.bcl.asyncinterfaces.6.0.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.csharp/4.5.0/microsoft.csharp.4.5.0.nupkg.sha512",

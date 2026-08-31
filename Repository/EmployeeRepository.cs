@@ -1849,6 +1849,353 @@ namespace HRManagement.API.Repository
                 Data = data
             };
         }
+
+
+        public async Task<ApiResponse<dynamic>> InsertUpdateEmployeeDocument(
+        EmployeeDocumentInsertUpdateRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@DocumentId",
+                request.DocumentId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@EmployeeId",
+                request.EmployeeId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@DocumentType",
+                request.DocumentType,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@DocumentNumber",
+                string.IsNullOrWhiteSpace(request.DocumentNumber)
+                    ? null
+                    : request.DocumentNumber,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@FileName",
+                string.IsNullOrWhiteSpace(request.FileName)
+                    ? null
+                    : request.FileName,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@FilePath",
+                string.IsNullOrWhiteSpace(request.FilePath)
+                    ? null
+                    : request.FilePath,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@ExpiryDate",
+                request.ExpiryDate,
+                DbType.DateTime
+            );
+
+            parameters.Add(
+                "@Remarks",
+                string.IsNullOrWhiteSpace(request.Remarks)
+                    ? null
+                    : request.Remarks,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@IsVerified",
+                request.IsVerified,
+                DbType.Boolean
+            );
+
+            parameters.Add(
+                "@IsActive",
+                request.IsActive,
+                DbType.Boolean
+            );
+
+            parameters.Add(
+                "@UserId",
+                request.UserId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@IsEmployeeUpdateAllowed",
+                request.IsEmployeeUpdateAllowed,
+                DbType.Boolean
+            );
+
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "dbo.SP_UpsertEmployeeDocument",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+
+            if (result == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+
+            int status = Convert.ToInt32(result.Status);
+
+            string message =
+                Convert.ToString(result.Message);
+
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = message,
+
+                Data = new
+                {
+                    DocumentId =
+                        result.DocumentId == null
+                            ? (int?)null
+                            : Convert.ToInt32(result.DocumentId),
+
+                    Action =
+                        Convert.ToString(result.Action)
+                }
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> UpdateEmployeePersonalDetails(
+        EmployeePersonalDetailsUpdateRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@EmployeeId",
+                request.EmployeeId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@FirstName",
+                request.FirstName,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@MiddleName",
+                request.MiddleName,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@LastName",
+                request.LastName,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@Gender",
+                request.Gender,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@DOB",
+                request.DOB,
+                DbType.Date
+            );
+
+            parameters.Add(
+                "@MaritalStatus",
+                request.MaritalStatus,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@BloodGroup",
+                request.BloodGroup,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@Email",
+                request.Email,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@PersonalEmail",
+                request.PersonalEmail,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@MobileNo",
+                request.MobileNo,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@AlternateMobileNo",
+                request.AlternateMobileNo,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@JoiningDate",
+                request.JoiningDate,
+                DbType.Date
+            );
+
+            parameters.Add(
+                "@ConfirmationDate",
+                request.ConfirmationDate,
+                DbType.Date
+            );
+
+            parameters.Add(
+                "@AadhaarNo",
+                request.AadhaarNo,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@PANNo",
+                request.PANNo,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@UANNo",
+                request.UANNo,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@ESICNo",
+                request.ESICNo,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@ModifiedBy",
+                request.ModifiedBy,
+                DbType.Int32
+            );
+
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_UpdateEmployeePersonalDetails",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+
+            // Result 1: Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+
+            if (Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = Convert.ToString(response.Message),
+                    Data = null
+                };
+            }
+
+
+            // Result 2: Updated employee
+            var employee =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = Convert.ToString(response.Message),
+                Data = employee
+            };
+        }
+
+        public async Task<ApiResponse<dynamic>> UpdateClientSideEmployeeAllowedToDateAsync(
+    UpdateClientSideEmployeeAllowedToDateRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@PermissionId", request.PermissionId, DbType.Int32);
+            parameters.Add("@ToDate", request.ToDate, DbType.Date);
+            parameters.Add("@ModifiedBy", request.ModifiedBy, DbType.Int32);
+
+            var response = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "dbo.SP_UpdateClientSideEmployeeAllowedToDate",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+            return new ApiResponse<dynamic>
+            {
+                Status = Convert.ToInt32(response.Status),
+                Message = Convert.ToString(response.Message),
+                Data = null
+            };
+        }
     }
 }
 

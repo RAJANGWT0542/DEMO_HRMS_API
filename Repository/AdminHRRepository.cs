@@ -403,5 +403,74 @@ namespace HRManagement.API.Repository
 
 
 
+        public async Task<ApiResponse<dynamic>> UpdateEmployeeModifyAllowed(
+        UpdateEmployeeModifyAllowedRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@EmployeeId",
+                request.EmployeeId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@ModifyAllowed",
+                request.ModifyAllowed,
+                DbType.Boolean
+            );
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_UpdateEmployeeModifyAllowed",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+            if (Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = Convert.ToString(response.Message),
+                    Data = null
+                };
+            }
+
+            // Result 2: Updated employee
+            var employee =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = Convert.ToString(response.Message),
+                Data = employee
+            };
+        }
+
+
+
+
+
+        public Task<ApiResponse> UpdateClientSideEmployeeAllowedToDateAsync(UpdateClientSideEmployeeAllowedToDateRequest request)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

@@ -740,6 +740,50 @@ namespace HRManagement.API.Controllers
             }
         }
 
+        [HttpPost("update-modify-allowed")]
+        public async Task<IActionResult> UpdateEmployeeModifyAllowed(
+        [FromBody] UpdateEmployeeModifyAllowedRequest request)
+        {
+            try
+            {
+                var result =
+                    await _adminHrRepository.UpdateEmployeeModifyAllowed(request);
+
+                if (result.Status == 0)
+                {
+                    return BadRequest(result);
+                }
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = (object?)null
+                });
+            }
+        }
+
+
+
+        [HttpPost("update-client-side-employee-allowed-to-date")]
+        public async Task<IActionResult> UpdateClientSideEmployeeAllowedToDate(
+        [FromBody] UpdateClientSideEmployeeAllowedToDateRequest request)
+        {
+            var response =
+                await _employeeRepository
+                    .UpdateClientSideEmployeeAllowedToDateAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+
 
     }
 }

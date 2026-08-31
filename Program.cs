@@ -36,6 +36,7 @@ builder.Services.AddScoped<IAdminHRRepository, AdminHRRepository>();
 builder.Services.AddHttpClient<IOtpService, OtpService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddSingleton<FirebaseNotificationService>();
+builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
 
 var app = builder.Build();
 
@@ -51,7 +52,6 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
     try
     {
         if (dbContext.Database.CanConnect())

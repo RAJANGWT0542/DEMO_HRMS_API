@@ -226,5 +226,63 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpPost("insert-update-document")]
+        public async Task<IActionResult> InsertUpdateEmployeeDocument(
+        [FromBody] EmployeeDocumentInsertUpdateRequest request)
+        {
+            try
+            {
+                var result =
+                    await _employeeRepository
+                        .InsertUpdateEmployeeDocument(request);
+
+                if (result.Status == 0)
+                {
+                    return BadRequest(result);
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = (object?)null
+                });
+            }
+        }
+
+
+        [HttpPost("update-personal-details")]
+        public async Task<IActionResult> UpdateEmployeePersonalDetails(
+        [FromBody] EmployeePersonalDetailsUpdateRequest request)
+        {
+            try
+            {
+                var result =
+                    await _employeeRepository
+                        .UpdateEmployeePersonalDetails(request);
+
+                if (result.Status == 0)
+                {
+                    return BadRequest(result);
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = (object?)null
+                });
+            }
+        }
+
+
     }
 }

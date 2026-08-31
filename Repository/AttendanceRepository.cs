@@ -246,7 +246,11 @@ namespace HRManagement.API.Repository
 
             var parameters = new DynamicParameters();
 
-            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add(
+                "@EmployeeId",
+                request.EmployeeId,
+                DbType.Int32
+            );
 
             parameters.Add(
                 "@Month",
@@ -261,12 +265,17 @@ namespace HRManagement.API.Repository
             );
 
             using var multi = await connection.QueryMultipleAsync(
-                "SP_GetEmployeeMonthlyAttendance",
+                "dbo.SP_GetEmployeeMonthlyAttendance",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
 
-            // First result: Status + Message
+
+            // ============================================================
+            // RESULT SET 1
+            // Status + Message
+            // ============================================================
+
             var response =
                 await multi.ReadFirstOrDefaultAsync<dynamic>();
 
@@ -284,15 +293,41 @@ namespace HRManagement.API.Repository
                 };
             }
 
-            // Second result: Calendar attendance
+
+            // ============================================================
+            // RESULT SET 2
+            // Monthly Summary
+            // ============================================================
+
+            var summary =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+
+            // ============================================================
+            // RESULT SET 3
+            // Daily Attendance
+            // ============================================================
+
             var attendance =
                 (await multi.ReadAsync<dynamic>()).ToList();
+
+
+            // ============================================================
+            // Final Response
+            // ============================================================
 
             return new ApiResponse<dynamic>
             {
                 Status = 1,
+
                 Message = Convert.ToString(response.Message),
-                Data = attendance
+
+                Data = new
+                {
+                    Summary = summary,
+
+                    Attendance = attendance
+                }
             };
         }
     }

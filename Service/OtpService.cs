@@ -2,7 +2,6 @@ using System.Data;
 using System.Security.Cryptography;
 using Dapper;
 using Microsoft.Data.SqlClient;
-using System.Security.Cryptography;
 
 namespace HRManagement.API.Service
 {

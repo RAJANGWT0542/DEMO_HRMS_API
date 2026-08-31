@@ -52,7 +52,8 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> EnableEmployee(int employeeId, int? modifiedBy);
         Task<object> ApplyWorkFromHome(ApplyWorkFromHomeRequest request);
 
-
-
+        Task<ApiResponse<dynamic>> InsertUpdateEmployeeDocument(EmployeeDocumentInsertUpdateRequest request);
+        Task<ApiResponse<dynamic>> UpdateEmployeePersonalDetails(EmployeePersonalDetailsUpdateRequest request);
+        Task<ApiResponse<dynamic>> UpdateClientSideEmployeeAllowedToDateAsync(UpdateClientSideEmployeeAllowedToDateRequest request);
     }
 }

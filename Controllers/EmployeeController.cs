@@ -284,5 +284,35 @@ namespace HRManagement.API.Controllers
         }
 
 
+
+        [HttpGet("allocated-leave-types")]
+        public async Task<IActionResult> GetEmployeeAllocatedLeaveTypes(
+        [FromQuery] int employeeId,
+        [FromQuery] int? year = null)
+        {
+            var request = new GetEmployeeAllocatedLeaveTypesRequest
+            {
+                EmployeeId = employeeId,
+                Year = year
+            };
+
+            var response =
+                await _employeeRepository
+                    .GetEmployeeAllocatedLeaveTypesAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+        [HttpGet("test-error")]
+        public IActionResult TestError()
+        {
+            throw new Exception("This is a deliberate test exception to verify log4net is capturing errors!");
+        }
+
+
+
     }
 }

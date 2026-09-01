@@ -2196,6 +2196,145 @@ namespace HRManagement.API.Repository
                 Data = null
             };
         }
+
+
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeAllocatedLeaveTypesAsync(
+        GetEmployeeAllocatedLeaveTypesRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@EmployeeId",
+                request.EmployeeId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@Year",
+                request.Year,
+                DbType.Int32
+            );
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeAllocatedLeaveTypes",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+            if (Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = Convert.ToString(response.Message),
+                    Data = null
+                };
+            }
+
+            // Result 2: Allocated Leave Types
+            var leaveTypes =
+                (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = Convert.ToString(response.Message),
+                Data = leaveTypes
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeWorkAnniversariesAsync(
+        GetEmployeeWorkAnniversariesRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@Month",
+                request.Month,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@Day",
+                request.Day,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@CompanyId",
+                request.CompanyId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@BranchId",
+                request.BranchId,
+                DbType.Int32
+            );
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeWorkAnniversaries",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+            if (Convert.ToInt32(response.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = Convert.ToString(response.Message),
+                    Data = null
+                };
+            }
+
+            // Result 2: Employee anniversaries
+            var anniversaries =
+                (await multi.ReadAsync<dynamic>()).ToList();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = Convert.ToString(response.Message),
+                Data = anniversaries
+            };
+        }
     }
 }
 

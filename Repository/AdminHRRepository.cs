@@ -2,6 +2,7 @@ using System.Data;
 using Dapper;
 using HRManagement.API.Data;
 using HRManagement.API.Interfaces;
+using HRManagement.API.Models;
 using HRManagement.API.Models.AdminHR;
 using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
@@ -465,12 +466,51 @@ namespace HRManagement.API.Repository
         }
 
 
-
-
-
-        public Task<ApiResponse> UpdateClientSideEmployeeAllowedToDateAsync(UpdateClientSideEmployeeAllowedToDateRequest request)
+        public async Task<ApiResponse> GetEmployeeBirthdaysAsync(
+    GetEmployeeBirthdaysRequest request)
         {
-            throw new NotImplementedException();
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@CompanyId",
+                request.CompanyId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@BranchId",
+                request.BranchId,
+                DbType.Int32
+            );
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeBirthdays",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // First result set - Status / Message
+            var status =
+                await multi.ReadFirstOrDefaultAsync<ApiResponse>();
+
+            // Second result set - Birthday employees
+            var employees =
+                (await multi.ReadAsync()).ToList();
+
+            return new ApiResponse
+            {
+                Status = status?.Status ?? false,
+                Message = status?.Message ??
+                          "No response from procedure.",
+                Data = employees
+            };
         }
+
+
+
+
+
     }
 }

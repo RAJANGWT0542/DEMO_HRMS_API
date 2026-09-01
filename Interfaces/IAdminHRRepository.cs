@@ -1,3 +1,4 @@
+using HRManagement.API.Models;
 using HRManagement.API.Models.AdminHR;
 using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
@@ -19,6 +20,7 @@ namespace HRManagement.API.Interfaces
         Task<object> GetClientSideEmployeesAllowed(GetClientSideEmployeesAllowedRequest request);
 
         Task<ApiResponse<dynamic>> UpdateEmployeeModifyAllowed(UpdateEmployeeModifyAllowedRequest request);
+        Task<ApiResponse> GetEmployeeBirthdaysAsync(GetEmployeeBirthdaysRequest request);
 
 
     }

@@ -783,6 +783,36 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpGet("GetEmployeeBirthdays")]
+        public async Task<IActionResult> GetEmployeeBirthdays(
+            [FromQuery] GetEmployeeBirthdaysRequest request)
+        {
+            var response =
+                await _adminHrRepository
+                    .GetEmployeeBirthdaysAsync(request);
+
+            if (response.Status == true)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpGet("work-anniversaries")]
+        public async Task<IActionResult> GetEmployeeWorkAnniversaries(
+        [FromQuery] GetEmployeeWorkAnniversariesRequest request)
+        {
+            var response =
+                await _employeeRepository
+                    .GetEmployeeWorkAnniversariesAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
 
 
     }

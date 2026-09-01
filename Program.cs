@@ -5,7 +5,14 @@ using HRManagement.API.Repository;
 using HRManagement.API.Service;
 using Microsoft.EntityFrameworkCore;
 
+using log4net.Config;
+using System.IO;
+using HRManagement.API.Middlewares;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure log4net
+XmlConfigurator.Configure(new FileInfo("log4net.config"));
 
 // Add services
 builder.Services.AddControllers();
@@ -40,6 +47,9 @@ builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>(
 
 var app = builder.Build();
 
+// Use the Exception Handling Middleware
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 // Swagger is enabled in every environment so it is available after IIS deployment.
 app.UseSwagger();
 app.UseSwaggerUI();
@@ -58,7 +68,7 @@ using (var scope = app.Services.CreateScope())
         {
             Console.WriteLine("========================================");
             Console.WriteLine("Database connected successfully!");
-            Console.WriteLine("Database: demoLab_Live");
+            Console.WriteLine("Database: HRMS_DB");
             Console.WriteLine("========================================");
         }
         else

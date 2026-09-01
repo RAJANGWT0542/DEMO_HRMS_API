@@ -55,5 +55,7 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> InsertUpdateEmployeeDocument(EmployeeDocumentInsertUpdateRequest request);
         Task<ApiResponse<dynamic>> UpdateEmployeePersonalDetails(EmployeePersonalDetailsUpdateRequest request);
         Task<ApiResponse<dynamic>> UpdateClientSideEmployeeAllowedToDateAsync(UpdateClientSideEmployeeAllowedToDateRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeAllocatedLeaveTypesAsync(GetEmployeeAllocatedLeaveTypesRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeWorkAnniversariesAsync(GetEmployeeWorkAnniversariesRequest request);
     }
 }

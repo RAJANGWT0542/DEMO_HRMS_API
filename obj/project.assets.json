@@ -3343,11 +3343,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/HRManagement.API/HRManagement.API.csproj",
+      "projectUniqueName": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/HRManagement.API.csproj",
       "projectName": "HRManagement.API",
-      "projectPath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/HRManagement.API/HRManagement.API.csproj",
+      "projectPath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/HRManagement.API.csproj",
       "packagesPath": "/Users/gravitywebtechnologiespvtltd/.nuget/packages/",
-      "outputPath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/HRManagement.API/obj/",
+      "outputPath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/gravitywebtechnologiespvtltd/.nuget/NuGet/NuGet.Config"
@@ -3360,7 +3360,6 @@
       },
       "frameworks": {
         "net8.0": {
-          "framework": "net8.0",
           "targetAlias": "net8.0",
           "projectReferences": {}
         }
@@ -3379,7 +3378,6 @@
     },
     "frameworks": {
       "net8.0": {
-        "framework": "net8.0",
         "targetAlias": "net8.0",
         "dependencies": {
           "Dapper": {

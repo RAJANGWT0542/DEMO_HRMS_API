@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "1oYEvVTgkrM=",
+  "dgSpecHash": "5OvkXqwD2/w=",
   "success": true,
-  "projectFilePath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/HRManagement.API/HRManagement.API.csproj",
+  "projectFilePath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/HRManagement.API.csproj",
   "expectedPackageFiles": [
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/azure.core/1.38.0/azure.core.1.38.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/azure.identity/1.11.4/azure.identity.1.11.4.nupkg.sha512",

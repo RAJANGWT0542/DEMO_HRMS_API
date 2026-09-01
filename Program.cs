@@ -18,6 +18,7 @@ XmlConfigurator.Configure(new FileInfo("log4net.config"));
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddCors();
 
 // Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -46,6 +47,11 @@ builder.Services.AddSingleton<FirebaseNotificationService>();
 builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
 
 var app = builder.Build();
+
+app.UseCors(policy =>
+    policy.AllowAnyOrigin()
+          .AllowAnyMethod()
+          .AllowAnyHeader());
 
 // Use the Exception Handling Middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();

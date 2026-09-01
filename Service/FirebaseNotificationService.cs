@@ -6,32 +6,59 @@ namespace HRManagement.API.Service
 {
     public class FirebaseNotificationService
     {
+        private readonly bool _isEnabled;
+
         public FirebaseNotificationService(
             IConfiguration configuration)
         {
-            if (FirebaseApp.DefaultInstance == null)
+            var configuredPath = configuration["Firebase:ServiceAccountPath"];
+            var resolvedPath = ResolveServiceAccountPath(configuredPath);
+
+            if (string.IsNullOrWhiteSpace(resolvedPath))
             {
-                var serviceAccountPath =
-                    configuration["Firebase:ServiceAccountPath"];
-
-                if (string.IsNullOrWhiteSpace(serviceAccountPath))
-                {
-                    throw new Exception(
-                        "Firebase service account path is not configured.");
-                }
-
-                if (!File.Exists(serviceAccountPath))
-                {
-                    throw new Exception(
-                        $"Firebase service account file not found: {serviceAccountPath}");
-                }
-
-                FirebaseApp.Create(new AppOptions
-                {
-                    Credential =
-                        GoogleCredential.FromFile(serviceAccountPath)
-                });
+                _isEnabled = false;
+                Console.WriteLine("Firebase push notifications are disabled because no valid service account file was configured.");
+                return;
             }
+
+            try
+            {
+                if (FirebaseApp.DefaultInstance == null)
+                {
+                    FirebaseApp.Create(new AppOptions
+                    {
+                        Credential = GoogleCredential.FromFile(resolvedPath)
+                    });
+                }
+
+                _isEnabled = true;
+            }
+            catch (Exception ex)
+            {
+                _isEnabled = false;
+                Console.WriteLine($"Firebase initialization failed: {ex.Message}");
+            }
+        }
+
+        private static string? ResolveServiceAccountPath(string? configuredPath)
+        {
+            if (string.IsNullOrWhiteSpace(configuredPath))
+            {
+                return null;
+            }
+
+            if (Path.IsPathRooted(configuredPath) && File.Exists(configuredPath))
+            {
+                return configuredPath;
+            }
+
+            var validCandidates = new[]
+            {
+                Path.Combine(Directory.GetCurrentDirectory(), configuredPath),
+                Path.Combine(AppContext.BaseDirectory, configuredPath)
+            };
+
+            return validCandidates.FirstOrDefault(File.Exists);
         }
 
         public async Task<string> SendNotification(
@@ -39,6 +66,12 @@ namespace HRManagement.API.Service
             string title,
             string message)
         {
+            if (!_isEnabled)
+            {
+                throw new InvalidOperationException(
+                    "Firebase push notifications are not configured. Add a valid Firebase service account JSON file or disable this feature.");
+            }
+
             if (string.IsNullOrWhiteSpace(fcmToken))
             {
                 throw new Exception("FCM token is required.");

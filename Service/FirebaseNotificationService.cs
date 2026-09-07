@@ -68,8 +68,7 @@ namespace HRManagement.API.Service
         {
             if (!_isEnabled)
             {
-                throw new InvalidOperationException(
-                    "Firebase push notifications are not configured. Add a valid Firebase service account JSON file or disable this feature.");
+                return "Firebase push notifications are not configured. Feature is disabled.";
             }
 
             if (string.IsNullOrWhiteSpace(fcmToken))

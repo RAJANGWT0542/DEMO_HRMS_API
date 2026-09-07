@@ -814,6 +814,119 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpPost("MarkLeaveApplicationAsRead")]
+        public async Task<IActionResult> MarkLeaveApplicationAsRead(
+            [FromBody] MarkLeaveApplicationReadRequest request)
+        {
+            try
+            {
+                if (request == null || request.LeaveApplicationId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Valid LeaveApplicationId is required."
+                    });
+                }
+                var result =
+                    await _adminHrRepository
+                        .MarkLeaveApplicationAsReadAsync(
+                            request.LeaveApplicationId
+                        );
 
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    new
+                    {
+                        status = 0,
+                        message = ex.Message
+                    }
+                );
+            }
+        }
+
+
+        [HttpPost("MarkWorkFromHomeAsRead")]
+        public async Task<IActionResult> MarkWorkFromHomeAsRead(
+        [FromBody] MarkWorkFromHomeReadRequest request)
+        {
+            try
+            {
+                if (request == null || request.WorkFromHomeId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Valid WorkFromHomeId is required."
+                    });
+                }
+
+                var result =
+                    await _adminHrRepository
+                        .MarkWorkFromHomeAsReadAsync(
+                            request.WorkFromHomeId
+                        );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    new
+                    {
+                        status = 0,
+                        message = ex.Message
+                    }
+                );
+            }
+        }
+
+        [HttpGet("employee-salary-structure")]
+        public async Task<IActionResult> GetEmployeeSalaryStructure(
+        [FromQuery] GetEmployeeSalaryStructureRequest request)
+        {
+            var response =
+                await _adminHrRepository.GetEmployeeSalaryStructure(request);
+            if (response.Status == true)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+        [HttpGet("recent-leave-applications")]
+        public async Task<IActionResult> GetRecentLeaveApplications(
+            [FromQuery] GetRecentLeaveApplicationsRequest request)
+        {
+            if (request.CompanyId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "CompanyId is required."
+                });
+            }
+
+            if (request.BranchId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "BranchId is required."
+                });
+            }
+
+            var response =
+                await _adminHrRepository.GetRecentLeaveApplicationsAsync(request);
+
+            if (response.Status == true)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
     }
 }

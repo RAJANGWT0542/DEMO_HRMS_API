@@ -1246,7 +1246,7 @@ namespace HRManagement.API.Repository
 
 
         public async Task<object> InsertEmployeeSalaryStructure(
-        InsertEmployeeSalaryStructureRequest request)
+    InsertEmployeeSalaryStructureRequest request)
         {
             using var connection = _context.CreateConnection();
 
@@ -1255,51 +1255,33 @@ namespace HRManagement.API.Repository
                 new
                 {
                     EmployeeId = request.EmployeeId,
-
                     BasicSalary = request.BasicSalary,
 
                     HRA = request.HRA,
                     TA = request.TA,
                     DA = request.DA,
 
-                    ConveyanceAllowance =
-                        request.ConveyanceAllowance,
+                    ConveyanceAllowance = request.ConveyanceAllowance,
+                    MedicalAllowance = request.MedicalAllowance,
+                    SpecialAllowance = request.SpecialAllowance,
+                    OtherAllowance = request.OtherAllowance,
 
-                    MedicalAllowance =
-                        request.MedicalAllowance,
+                    PFEmployee = request.PFEmployee,
+                    ESICEmployee = request.ESICEmployee,
+                    ProfessionalTax = request.ProfessionalTax,
+                    TDS = request.TDS,
+                    OtherDeduction = request.OtherDeduction,
 
-                    SpecialAllowance =
-                        request.SpecialAllowance,
-
-                    OtherAllowance =
-                        request.OtherAllowance,
-
-                    PFEmployee =
-                        request.PFEmployee,
-
-                    ESICEmployee =
-                        request.ESICEmployee,
-
-                    ProfessionalTax =
-                        request.ProfessionalTax,
-
-                    TDS =
-                        request.TDS,
-
-                    OtherDeduction =
-                        request.OtherDeduction,
-
-                    EffectiveFrom =
-                        request.EffectiveFrom,
-
-                    CreatedBy =
-                        request.CreatedBy
+                    EffectiveFrom = request.EffectiveFrom,
+                    CreatedBy = request.CreatedBy
                 },
                 commandType: CommandType.StoredProcedure
             );
 
-            // Result 1
-            var response = await multi.ReadFirstOrDefaultAsync();
+            // Read Result Set 1
+            var responseList = (await multi.ReadAsync<dynamic>()).ToList();
+
+            var response = responseList.FirstOrDefault();
 
             if (response == null)
             {
@@ -1311,13 +1293,15 @@ namespace HRManagement.API.Repository
                 };
             }
 
-            // Result 2
-            var data = await multi.ReadFirstOrDefaultAsync();
+            // Read Result Set 2
+            var dataList = (await multi.ReadAsync<dynamic>()).ToList();
+
+            var data = dataList.FirstOrDefault();
 
             return new
             {
-                Status = response.Status,
-                Message = response.Message,
+                Status = Convert.ToInt32(response.Status),
+                Message = Convert.ToString(response.Message),
                 Data = data
             };
         }

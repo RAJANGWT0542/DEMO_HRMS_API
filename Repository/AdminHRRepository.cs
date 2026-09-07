@@ -509,7 +509,167 @@ namespace HRManagement.API.Repository
         }
 
 
+        public async Task<ApiResponse> MarkLeaveApplicationAsReadAsync(
+    int leaveApplicationId
+)
+        {
+            using var connection = _context.CreateConnection();
 
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@LeaveApplicationId",
+                leaveApplicationId,
+                DbType.Int32
+            );
+
+            var result =
+                await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_MarkLeaveApplicationAsRead",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+            if (result == null)
+            {
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+            return new ApiResponse
+            {
+                Status = Convert.ToInt32(result.Status) == 1,
+
+                Message = Convert.ToString(result.Message)
+                          ?? "Operation completed.",
+
+                Data = result
+            };
+        }
+
+
+        public async Task<ApiResponse> MarkWorkFromHomeAsReadAsync(
+            int workFromHomeId
+        )
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@WorkFromHomeId",
+                workFromHomeId,
+                DbType.Int32
+            );
+
+            var result =
+                await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_MarkWorkFromHomeAsRead",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+            if (result == null)
+            {
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = "No response returned from stored procedure.",
+                    Data = null
+                };
+            }
+
+            return new ApiResponse
+            {
+                Status = Convert.ToInt32(result.Status) == 1,
+
+                Message = Convert.ToString(result.Message)
+                          ?? "Operation completed.",
+
+                Data = result
+            };
+        }
+
+
+        public async Task<ApiResponse> GetEmployeeSalaryStructure(
+        GetEmployeeSalaryStructureRequest request)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add("@CompanyId", request.CompanyId, DbType.Int32);
+            parameters.Add("@BranchIds", request.BranchIds, DbType.String);
+            parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetEmployeeSalaryStructureByBranch",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var status = await multi.ReadFirstOrDefaultAsync<ApiResponse>();
+
+            // Result 2: Employee Salary Structure
+            var data = (await multi.ReadAsync()).ToList();
+
+            return new ApiResponse
+            {
+                Status = Convert.ToInt32(status.Status) == 1,
+                Message = Convert.ToString(status.Message)
+                          ?? "Operation completed.",
+                Data = data
+            };
+        }
+
+
+        public async Task<ApiResponse> GetRecentLeaveApplicationsAsync(
+    GetRecentLeaveApplicationsRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add(
+                    "@CompanyId",
+                    request.CompanyId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@BranchId",
+                    request.BranchId,
+                    DbType.Int32
+                );
+
+                var data = await connection.QueryAsync(
+                    "SP_GetRecentLeaveApplicationsApp",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return new ApiResponse
+                {
+                    Status = true,
+                    Message = "Recent leave applications fetched successfully.",
+                    Data = data
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse
+                {
+                    Status = false,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
 
 
     }

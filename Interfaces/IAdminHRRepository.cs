@@ -21,7 +21,9 @@ namespace HRManagement.API.Interfaces
 
         Task<ApiResponse<dynamic>> UpdateEmployeeModifyAllowed(UpdateEmployeeModifyAllowedRequest request);
         Task<ApiResponse> GetEmployeeBirthdaysAsync(GetEmployeeBirthdaysRequest request);
-
-
+        Task<ApiResponse> MarkLeaveApplicationAsReadAsync(int leaveApplicationId);
+        Task<ApiResponse> MarkWorkFromHomeAsReadAsync(int workFromHomeId);
+        Task<ApiResponse> GetEmployeeSalaryStructure(GetEmployeeSalaryStructureRequest request);
+        Task<ApiResponse> GetRecentLeaveApplicationsAsync(GetRecentLeaveApplicationsRequest request);
     }
 }

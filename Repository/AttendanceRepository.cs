@@ -270,12 +270,6 @@ namespace HRManagement.API.Repository
                 commandType: CommandType.StoredProcedure
             );
 
-
-            // ============================================================
-            // RESULT SET 1
-            // Status + Message
-            // ============================================================
-
             var response =
                 await multi.ReadFirstOrDefaultAsync<dynamic>();
 
@@ -293,29 +287,9 @@ namespace HRManagement.API.Repository
                 };
             }
 
-
-            // ============================================================
-            // RESULT SET 2
-            // Monthly Summary
-            // ============================================================
-
-            var summary =
-                await multi.ReadFirstOrDefaultAsync<dynamic>();
-
-
-            // ============================================================
-            // RESULT SET 3
-            // Daily Attendance
-            // ============================================================
-
+            var summary = await multi.ReadFirstOrDefaultAsync<dynamic>();
             var attendance =
                 (await multi.ReadAsync<dynamic>()).ToList();
-
-
-            // ============================================================
-            // Final Response
-            // ============================================================
-
             return new ApiResponse<dynamic>
             {
                 Status = 1,
@@ -330,5 +304,105 @@ namespace HRManagement.API.Repository
                 }
             };
         }
+
+        public async Task<ApiResponse<dynamic>> GetAllEmployeeMonthlyAttendanceAsync(
+        int companyId,
+        int branchId,
+        int? month,
+        int? year,
+        int? departmentId = null)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add(
+                "@CompanyId",
+                companyId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@BranchId",
+                branchId,
+                DbType.Int32
+            );
+            parameters.Add(
+                "@Month",
+                month,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@Year",
+                year,
+                DbType.Int32
+            );
+            parameters.Add(
+                "@DepartmentId",
+                departmentId,
+                DbType.Int32
+            );
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetAllEmployeeMonthlyAttendance",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+            var statusResponse =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+
+            if (statusResponse == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            int status = Convert.ToInt32(
+                statusResponse.Status
+            );
+
+            string message =
+                Convert.ToString(
+                    statusResponse.Message
+                ) ?? "";
+
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+            var employees =
+                (await multi.ReadAsync<dynamic>())
+                .ToList();
+            var summary =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = message,
+                Data = new
+                {
+                    CompanyId = companyId,
+                    BranchId = branchId,
+                    Month = month,
+                    Year = year,
+                    DepartmentId = departmentId,
+                    Employees = employees,
+                    Summary = summary
+                }
+            };
+        }
+
+
+
+
     }
 }

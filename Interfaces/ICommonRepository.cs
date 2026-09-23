@@ -1,6 +1,7 @@
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Company;
 using HRManagement.API.Models.Employee;
+using HRManagement.API.Models.Request;
 
 namespace HRManagement.API.Interfaces
 {
@@ -10,6 +11,7 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> GetLeaveTypes();
         Task<ApiResponse<dynamic>> GetAllRoles();
         Task<object> SaveEmployeeProfileImage(SaveEmployeeProfileImageRequest request);
+        Task<ApiResponse<dynamic>> UpdateRole(UpdateRoleRequest request);
 
 
 

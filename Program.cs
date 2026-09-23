@@ -1,8 +1,12 @@
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using StackExchange.Redis;
+using HRManagement.API.Service;
 using HRManagement.API.Data;
 using HRManagement.API.Helpers;
 using HRManagement.API.Interfaces;
 using HRManagement.API.Repository;
-using HRManagement.API.Service;
 using Microsoft.EntityFrameworkCore;
 
 using log4net.Config;
@@ -10,6 +14,23 @@ using System.IO;
 using HRManagement.API.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
+// Listen on all network interfaces
+builder.WebHost.UseUrls("http://0.0.0.0:5006");
+
+var redisConnection =
+    builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var options =
+        ConfigurationOptions.Parse(redisConnection!);
+
+    options.AbortOnConnectFail = false;
+
+    return ConnectionMultiplexer.Connect(options);
+});
+
+builder.Services.AddScoped<IRedisService, RedisService>();
 
 // Configure log4net
 XmlConfigurator.Configure(new FileInfo("log4net.config"));
@@ -45,7 +66,8 @@ builder.Services.AddHttpClient<IOtpService, OtpService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddSingleton<FirebaseNotificationService>();
 builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
-
+builder.Services.AddScoped<IEmployeePermissionRepository, EmployeePermissionRepository>();
+builder.Services.AddScoped<IDutyRosterRepository, DutyRosterRepository>();
 var app = builder.Build();
 
 app.UseCors(policy =>
@@ -63,6 +85,29 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
+Console.WriteLine();
+Console.WriteLine("API is available at:");
+Console.WriteLine("  Local:   http://localhost:5006/swagger");
+
+foreach (var networkInterface in NetworkInterface.GetAllNetworkInterfaces())
+{
+    if (networkInterface.OperationalStatus != OperationalStatus.Up ||
+        networkInterface.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+    {
+        continue;
+    }
+
+    foreach (var address in networkInterface.GetIPProperties().UnicastAddresses
+        .Select(unicast => unicast.Address)
+        .Where(address => address.AddressFamily == AddressFamily.InterNetwork &&
+                          !IPAddress.IsLoopback(address)))
+    {
+        Console.WriteLine($"  Network: http://{address}:5006/swagger");
+    }
+}
+
+Console.WriteLine("Use the Network URL from a device connected to the same Wi-Fi.");
+Console.WriteLine();
 
 // Database Connection Test
 using (var scope = app.Services.CreateScope())
@@ -72,23 +117,17 @@ using (var scope = app.Services.CreateScope())
     {
         if (dbContext.Database.CanConnect())
         {
-            Console.WriteLine("========================================");
             Console.WriteLine("Database connected successfully!");
             Console.WriteLine("Database: HRMS_DB");
-            Console.WriteLine("========================================");
         }
         else
         {
-            Console.WriteLine("========================================");
             Console.WriteLine("Database connection failed!");
-            Console.WriteLine("========================================");
         }
     }
     catch (Exception ex)
     {
-        Console.WriteLine("========================================");
         Console.WriteLine($"Database connection error: {ex.Message}");
-        Console.WriteLine("========================================");
     }
 }
 

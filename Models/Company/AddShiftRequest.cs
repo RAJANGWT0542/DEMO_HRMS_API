@@ -2,7 +2,6 @@ namespace HRManagement.API.Models.Company
 {
     public class AddShiftRequest
     {
-        public string ShiftCode { get; set; } = string.Empty;
         public string ShiftName { get; set; } = string.Empty;
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }

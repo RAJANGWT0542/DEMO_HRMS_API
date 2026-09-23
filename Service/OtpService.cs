@@ -11,13 +11,30 @@ namespace HRManagement.API.Service
         private readonly IConfiguration _configuration;
         private readonly string _connectionString;
 
+        // public OtpService(
+        //     HttpClient httpClient,
+        //     IConfiguration configuration)
+        // {
+        //     _httpClient = httpClient;
+        //     _configuration = configuration;
+        //     _connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+        // }
+
+
+        private readonly IRedisService _redis;
+
         public OtpService(
             HttpClient httpClient,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IRedisService redis)
         {
             _httpClient = httpClient;
             _configuration = configuration;
-            _connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+            _redis = redis;
+
+            _connectionString =
+                configuration.GetConnectionString("DefaultConnection")
+                ?? string.Empty;
         }
 
         // get otp length
@@ -182,71 +199,213 @@ namespace HRManagement.API.Service
 
         // Save OTP
 
+        // public async Task<bool> SaveOtp(
+        //     string contactNo,
+        //     string otp)
+        //  {
+        //     var connectionString =
+        //         _configuration.GetConnectionString(
+        //             "DefaultConnection"
+        //         );
+
+        //     if (string.IsNullOrWhiteSpace(connectionString))
+        //     {
+        //         throw new Exception(
+        //             "Database connection string is not configured."
+        //         );
+        //     }
+
+        //     using var connection =
+        //         new SqlConnection(connectionString);
+
+        //     var result =
+        //         await connection.QueryFirstOrDefaultAsync<dynamic>(
+        //             "SP_InsertEmployeeOtp",
+        //             new
+        //             {
+        //                 ContactNo = contactNo,
+        //                 Otp = otp
+        //             },
+        //             commandType: CommandType.StoredProcedure
+        //         );
+
+        //     if (result == null)
+        //     {
+        //         return false;
+        //     }
+
+        //     return Convert.ToInt32(result.Status) == 1;
+        // }
+
+
         public async Task<bool> SaveOtp(
-            string contactNo,
-            string otp)
+    string contactNo,
+    string otp)
         {
-            var connectionString =
-                _configuration.GetConnectionString(
-                    "DefaultConnection"
-                );
-
-            if (string.IsNullOrWhiteSpace(connectionString))
+            try
             {
-                throw new Exception(
-                    "Database connection string is not configured."
-                );
+                var cleanContactNo =
+                    new string(
+                        contactNo
+                            .Where(char.IsDigit)
+                            .ToArray());
+
+                if (cleanContactNo.Length == 12 &&
+                    cleanContactNo.StartsWith("91"))
+                {
+                    cleanContactNo =
+                        cleanContactNo.Substring(2);
+                }
+
+                if (cleanContactNo.Length != 10)
+                {
+                    return false;
+                }
+
+                var redisKey =
+                    $"otp:{cleanContactNo}";
+
+                await _redis.SetAsync(
+                    redisKey,
+                    otp,
+                    TimeSpan.FromMinutes(5));
+
+                return true;
             }
-
-            using var connection =
-                new SqlConnection(connectionString);
-
-            var result =
-                await connection.QueryFirstOrDefaultAsync<dynamic>(
-                    "SP_InsertEmployeeOtp",
-                    new
-                    {
-                        ContactNo = contactNo,
-                        Otp = otp
-                    },
-                    commandType: CommandType.StoredProcedure
-                );
-
-            if (result == null)
+            catch
             {
                 return false;
             }
-
-            return Convert.ToInt32(result.Status) == 1;
         }
 
 
         // Verify OTP
 
+        // public async Task<dynamic> VerifyOtp(
+        // string contactNo,
+        // string otp)
+        // {
+        //     var connectionString =
+        //         _configuration.GetConnectionString(
+        //             "DefaultConnection"
+        //         );
+
+        //     using var connection =
+        //         new SqlConnection(connectionString);
+
+        //     var result =
+        //         await connection.QueryFirstOrDefaultAsync<dynamic>(
+        //             "SP_VerifyEmployeeOtp",
+        //             new
+        //             {
+        //                 ContactNo = contactNo,
+        //                 Otp = otp
+        //             },
+        //             commandType: CommandType.StoredProcedure
+        //         );
+
+        //     return result;
+        // }
+
         public async Task<dynamic> VerifyOtp(
-        string contactNo,
-        string otp)
+    string contactNo,
+    string otp)
         {
-            var connectionString =
-                _configuration.GetConnectionString(
-                    "DefaultConnection"
-                );
+            var cleanContactNo =
+                new string(
+                    contactNo
+                        .Where(char.IsDigit)
+                        .ToArray());
 
-            using var connection =
-                new SqlConnection(connectionString);
+            if (cleanContactNo.Length == 12 &&
+                cleanContactNo.StartsWith("91"))
+            {
+                cleanContactNo =
+                    cleanContactNo.Substring(2);
+            }
 
-            var result =
-                await connection.QueryFirstOrDefaultAsync<dynamic>(
-                    "SP_VerifyEmployeeOtp",
-                    new
-                    {
-                        ContactNo = contactNo,
-                        Otp = otp
-                    },
-                    commandType: CommandType.StoredProcedure
-                );
+            if (cleanContactNo.Length != 10)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Invalid contact number."
+                };
+            }
 
-            return result;
+            if (string.IsNullOrWhiteSpace(otp))
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "OTP is required."
+                };
+            }
+
+            var redisKey =
+                $"otp:{cleanContactNo}";
+
+            var savedOtp =
+                await _redis.GetAsync<string>(redisKey);
+
+            if (string.IsNullOrWhiteSpace(savedOtp))
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "OTP expired or not found."
+                };
+            }
+
+            if (!string.Equals(
+                    savedOtp,
+                    otp,
+                    StringComparison.Ordinal))
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Invalid OTP."
+                };
+            }
+
+            // OTP is valid.
+            // Delete it so it cannot be reused.
+            await _redis.RemoveAsync(redisKey);
+
+            var employee =
+                await FindEmployeeForOtpAsync(cleanContactNo);
+
+            if (employee == null ||
+                Convert.ToInt32(employee.Status) != 1)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Employee details could not be found."
+                };
+            }
+
+            var employeeValues =
+                (IDictionary<string, object>)employee;
+
+            if (!employeeValues.TryGetValue("UserId", out var userIdValue) ||
+                !int.TryParse(Convert.ToString(userIdValue), out var userId) ||
+                userId <= 0)
+            {
+                return new
+                {
+                    Status = 0,
+                    Message = "Employee UserId was not returned by the database."
+                };
+            }
+
+            return new
+            {
+                Status = 1,
+                Message = "OTP verified successfully.",
+                UserId = userId
+            };
         }
 
 
@@ -268,22 +427,86 @@ namespace HRManagement.API.Service
             using var connection =
                 new SqlConnection(connectionString);
 
-            var result =
-                await connection.QueryFirstOrDefaultAsync<dynamic>(
-                    "SP_CheckEmployeeForOtp",
-                    new
-                    {
-                        ContactNo = contactNo
-                    },
-                    commandType: CommandType.StoredProcedure
-                );
+            var cleanContactNo =
+                new string(contactNo.Where(char.IsDigit).ToArray());
 
-            if (result == null)
+            if (cleanContactNo.Length == 12 &&
+                cleanContactNo.StartsWith("91"))
+            {
+                cleanContactNo = cleanContactNo[2..];
+            }
+
+            if (cleanContactNo.Length != 10)
             {
                 return false;
             }
 
-            return Convert.ToInt32(result.Status) == 1;
+            var result =
+                await FindEmployeeForOtpAsync(cleanContactNo, connection);
+
+            return result != null && Convert.ToInt32(result.Status) == 1;
+        }
+
+        private async Task<dynamic?> FindEmployeeForOtpAsync(
+            string contactNo,
+            SqlConnection? existingConnection = null)
+        {
+            var connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new Exception(
+                    "Database connection string is not configured.");
+            }
+
+            var cleanContactNo =
+                new string(contactNo.Where(char.IsDigit).ToArray());
+
+            if (cleanContactNo.Length == 12 &&
+                cleanContactNo.StartsWith("91"))
+            {
+                cleanContactNo = cleanContactNo[2..];
+            }
+
+            var contactNumbers = new[]
+            {
+                cleanContactNo,
+                $"91{cleanContactNo}"
+            };
+
+            var connection = existingConnection ?? new SqlConnection(connectionString);
+            var shouldDispose = existingConnection == null;
+
+            try
+            {
+                foreach (var number in contactNumbers)
+                {
+                    var result =
+                        await connection.QueryFirstOrDefaultAsync<dynamic>(
+                            "SP_CheckEmployeeForOtp",
+                            new
+                            {
+                                ContactNo = number
+                            },
+                            commandType: CommandType.StoredProcedure
+                        );
+
+                    if (result != null && Convert.ToInt32(result.Status) == 1)
+                    {
+                        return result;
+                    }
+                }
+
+                return null;
+            }
+            finally
+            {
+                if (shouldDispose)
+                {
+                    await connection.DisposeAsync();
+                }
+            }
         }
 
 

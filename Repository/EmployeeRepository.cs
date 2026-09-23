@@ -1246,21 +1246,18 @@ namespace HRManagement.API.Repository
 
 
         public async Task<object> InsertEmployeeSalaryStructure(
-    InsertEmployeeSalaryStructureRequest request)
+        InsertEmployeeSalaryStructureRequest request)
         {
             using var connection = _context.CreateConnection();
-
             using var multi = await connection.QueryMultipleAsync(
                 "dbo.SP_InsertEmployeeSalaryStructureApp",
                 new
                 {
                     EmployeeId = request.EmployeeId,
                     BasicSalary = request.BasicSalary,
-
                     HRA = request.HRA,
                     TA = request.TA,
                     DA = request.DA,
-
                     ConveyanceAllowance = request.ConveyanceAllowance,
                     MedicalAllowance = request.MedicalAllowance,
                     SpecialAllowance = request.SpecialAllowance,
@@ -1273,6 +1270,10 @@ namespace HRManagement.API.Repository
                     OtherDeduction = request.OtherDeduction,
 
                     EffectiveFrom = request.EffectiveFrom,
+
+                    // New
+                    AnnualCTC = request.AnnualCTC,
+
                     CreatedBy = request.CreatedBy
                 },
                 commandType: CommandType.StoredProcedure
@@ -2319,6 +2320,466 @@ namespace HRManagement.API.Repository
                 Data = anniversaries
             };
         }
+
+
+        public async Task<ApiResponse<dynamic>> UpdateEmployeeAsync(
+    UpdateEmployeeRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId);
+
+            parameters.Add("@DepartmentId", request.DepartmentId);
+            parameters.Add("@DesignationId", request.DesignationId);
+            parameters.Add("@ShiftId", request.ShiftId);
+            parameters.Add("@ReportingManagerId", request.ReportingManagerId);
+
+            parameters.Add("@FirstName", request.FirstName);
+            parameters.Add("@MiddleName", request.MiddleName);
+            parameters.Add("@LastName", request.LastName);
+
+            parameters.Add("@Gender", request.Gender);
+            parameters.Add("@DOB", request.DOB);
+            parameters.Add("@MaritalStatus", request.MaritalStatus);
+            parameters.Add("@BloodGroup", request.BloodGroup);
+
+            parameters.Add("@Email", request.Email);
+            parameters.Add("@PersonalEmail", request.PersonalEmail);
+
+            parameters.Add("@MobileNo", request.MobileNo);
+            parameters.Add("@AlternateMobileNo", request.AlternateMobileNo);
+
+            parameters.Add("@JoiningDate", request.JoiningDate);
+            parameters.Add("@ConfirmationDate", request.ConfirmationDate);
+
+            parameters.Add("@EmployeeType", request.EmployeeType);
+            parameters.Add("@EmploymentStatus", request.EmploymentStatus);
+
+            parameters.Add("@ProfilePhoto", request.ProfilePhoto);
+            parameters.Add("@Signature", request.Signature);
+
+            parameters.Add("@AadhaarNo", request.AadhaarNo);
+            parameters.Add("@PANNo", request.PANNo);
+            parameters.Add("@UANNo", request.UANNo);
+            parameters.Add("@PFNo", request.PFNo);
+            parameters.Add("@ESICNo", request.ESICNo);
+
+            parameters.Add("@IsActive", request.IsActive);
+
+            parameters.Add("@ModifiedBy", request.ModifiedBy);
+
+            parameters.Add("@ModifyAllowed", request.ModifyAllowed);
+
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_UpdateEmployee",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+
+            //---------------------------------------------------------
+            // RESULT SET 1
+            //---------------------------------------------------------
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+
+            int status = Convert.ToInt32(response.Status);
+
+            string message =
+                Convert.ToString(response.Message) ?? "";
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+            var employee =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = message,
+                Data = employee
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> InsertEmployeeResignationAsync(
+        InsertEmployeeResignationRequest request)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@ResignationDate", request.ResignationDate);
+            parameters.Add(
+                "@RequestedLastWorkingDate",
+                request.RequestedLastWorkingDate
+            );
+            parameters.Add("@Reason", request.Reason);
+            parameters.Add("@EmployeeRemarks", request.EmployeeRemarks);
+            parameters.Add("@CreatedBy", request.CreatedBy);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_InsertEmployeeResignation",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Result 1: Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            int status = Convert.ToInt32(response.Status);
+
+            string message =
+                Convert.ToString(response.Message) ?? "";
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+            var resignation =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = message,
+                Data = resignation
+            };
+        }
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeResignationsAsync(
+        GetEmployeeResignationsRequest request)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add("@CompanyId", request.CompanyId);
+            parameters.Add("@BranchId", request.BranchId);
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@Status", request.Status);
+            parameters.Add("@FromDate", request.FromDate);
+            parameters.Add("@ToDate", request.ToDate);
+
+            var data = await connection.QueryAsync<dynamic>(
+                "dbo.SP_GetAllEmployeeResignations",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = "Resignation list fetched successfully.",
+                Data = data
+            };
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeGenderAndTypeSummaryAsync(
+        GetEmployeeGenderAndTypeSummaryRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@CompanyId", request.CompanyId);
+            parameters.Add("@BranchId", request.BranchId);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeGenderAndTypeSummary",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // First result
+            var firstResult =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (firstResult == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            // Check if SP returned an error response
+            if (firstResult is IDictionary<string, object> dictionary &&
+                dictionary.ContainsKey("Status"))
+            {
+                var status = Convert.ToInt32(dictionary["Status"]);
+
+                if (status == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = Convert.ToString(dictionary["Message"]) ?? "",
+                        Data = null
+                    };
+                }
+            }
+
+            // First result = Gender summary
+            var genderSummary = firstResult;
+
+            // Second result = Employment Type summary
+            var employmentTypeSummary =
+                await multi.ReadAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = "Employee gender and employment type summary fetched successfully.",
+                Data = new
+                {
+                    genderSummary = genderSummary,
+                    employmentTypeSummary = employmentTypeSummary
+                }
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> ApproveEmployeeResignationAsync(
+        ApproveEmployeeResignationRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@ResignationId", request.ResignationId);
+            parameters.Add("@ApprovedLastWorkingDate", request.ApprovedLastWorkingDate);
+            parameters.Add("@IsNoticePeriod", request.IsNoticePeriod);
+            parameters.Add("@NoticePeriodDays", request.NoticePeriodDays);
+            parameters.Add("@ApprovedBy", request.ApprovedBy);
+            parameters.Add("@ApprovalRemarks", request.ApprovalRemarks);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_ApproveEmployeeResignation",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // First result = status/message
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            int status = Convert.ToInt32(response.Status);
+            string message = Convert.ToString(response.Message) ?? "";
+
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+
+            // Second result = updated resignation
+            var resignation = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = message,
+                Data = resignation
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeStatusSummaryAsync(
+        GetEmployeeStatusSummaryRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@CompanyId", request.CompanyId);
+            parameters.Add("@BranchId", request.BranchId);
+            parameters.Add("@FromDate", request.FromDate);
+            parameters.Add("@ToDate", request.ToDate);
+
+            var data = await connection.QueryAsync<dynamic>(
+                "dbo.SP_GetEmployeeStatusSummary",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var result = data.FirstOrDefault();
+
+            if (result == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "No response received from stored procedure.",
+                    Data = null
+                };
+            }
+
+            // Error returned from SP
+            if (result.Status != null &&
+                Convert.ToInt32(result.Status) == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = Convert.ToString(result.Message) ?? "Something went wrong.",
+                    Data = null
+                };
+            }
+
+            return new ApiResponse<dynamic>
+            {
+                Status = 1,
+                Message = "Employee status summary fetched successfully.",
+                Data = result
+            };
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GenerateMonthlyPayrollAsync(
+        GenerateMonthlyPayrollRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add(
+                    "@CompanyId",
+                    request.CompanyId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@BranchId",
+                    request.BranchId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@SalaryMonth",
+                    request.SalaryMonth,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@SalaryYear",
+                    request.SalaryYear,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@EmployeeId",
+                    request.EmployeeId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@CreatedBy",
+                    request.CreatedBy,
+                    DbType.Int32
+                );
+                using var multi =
+                    await connection.QueryMultipleAsync(
+                        "dbo.SP_GenerateAndGetMonthlyPayroll",
+                        parameters,
+                        commandType: CommandType.StoredProcedure
+                    );
+                var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+                if (response == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from payroll procedure.",
+                        Data = null
+                    };
+                }
+
+
+                if ((int)response.Status != 1)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = response.Message?.ToString()
+                                  ?? "Payroll generation failed.",
+                        Data = null
+                    };
+                }
+                var data =
+                    await multi.ReadAsync<dynamic>();
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = response.Message?.ToString() ?? "Monthly payroll generated successfully.",
+                    Data = data
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+
+
     }
 }
 

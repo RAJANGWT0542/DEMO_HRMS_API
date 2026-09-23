@@ -12,6 +12,13 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse> CheckOutAttendance(CheckOutAttendanceRequest request);
         Task<ApiResponse<dynamic>> GetEmployeeAttendance(GetEmployeeAttendanceRequest request);
         Task<ApiResponse<dynamic>> GetEmployeeMonthlyAttendance(GetEmployeeMonthlyAttendanceRequest request);
+        Task<ApiResponse<dynamic>> GetAllEmployeeMonthlyAttendanceAsync(
+            int companyId,
+            int branchId,
+            int? month,
+            int? year,
+            int? departmentId = null
+        );
 
     }
 }

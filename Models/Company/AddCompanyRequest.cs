@@ -3,7 +3,6 @@ namespace HRManagement.API.Models.Company
 {
     public class AddCompanyRequest
     {
-        public string CompanyCode { get; set; }
         public string CompanyName { get; set; }
         public string CompanyShortName { get; set; }
         public string RegistrationNo { get; set; }

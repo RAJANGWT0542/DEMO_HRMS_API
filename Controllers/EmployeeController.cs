@@ -312,6 +312,110 @@ namespace HRManagement.API.Controllers
             throw new Exception("This is a deliberate test exception to verify log4net is capturing errors!");
         }
 
+        [HttpPost("update-employee")]
+        public async Task<IActionResult> UpdateEmployee(
+        [FromBody] UpdateEmployeeRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Request is required."
+                    });
+                }
+                if (request.EmployeeId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "EmployeeId is required."
+                    });
+                }
+                if (request.DepartmentId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "DepartmentId is required."
+                    });
+                }
+                if (request.DesignationId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "DesignationId is required."
+                    });
+                }
+                if (string.IsNullOrWhiteSpace(request.FirstName))
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "FirstName is required."
+                    });
+                }
+                var response = await _employeeRepository.UpdateEmployeeAsync(request);
+
+                if (response.Status == 0)
+                {
+                    return BadRequest(response);
+                }
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    new
+                    {
+                        status = 0,
+                        message = ex.Message
+                    }
+                );
+            }
+        }
+
+
+
+        [HttpPost("resignation")]
+        public async Task<IActionResult> InsertEmployeeResignation(
+        [FromBody] InsertEmployeeResignationRequest request)
+        {
+            var response =
+                await _employeeRepository
+                    .InsertEmployeeResignationAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpGet("gender-employment-summary")]
+        public async Task<IActionResult> GetEmployeeGenderAndTypeSummary(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId)
+        {
+            var request = new GetEmployeeGenderAndTypeSummaryRequest
+            {
+                CompanyId = companyId,
+                BranchId = branchId
+            };
+
+            var response =
+                await _employeeRepository
+                    .GetEmployeeGenderAndTypeSummaryAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
 
 
     }

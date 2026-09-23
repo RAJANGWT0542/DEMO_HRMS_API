@@ -2,6 +2,7 @@ using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Employee;
+using HRManagement.API.Models.Request;
 using HRManagement.API.Repository;
 using Microsoft.AspNetCore.Mvc;
 
@@ -127,6 +128,114 @@ namespace HRManagement.API.Controllers
                 });
             }
         }
+
+
+        [HttpGet("monthly-all")]
+        public async Task<IActionResult> GetAllEmployeeMonthlyAttendance(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId,
+        [FromQuery] int? month = null,
+        [FromQuery] int? year = null,
+        [FromQuery] int? departmentId = null)
+        {
+            try
+            {
+
+                if (companyId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "CompanyId is required."
+                    });
+                }
+
+                if (branchId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "BranchId is required."
+                    });
+                }
+
+                if (month.HasValue &&
+                    (month.Value < 1 || month.Value > 12))
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Month must be between 1 and 12."
+                    });
+                }
+                if (year.HasValue &&
+                    (year.Value < 2000 || year.Value > 2100))
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Invalid year."
+                    });
+                }
+
+                if (departmentId.HasValue &&
+                    departmentId.Value <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Invalid DepartmentId."
+                    });
+                }
+                var response =
+                    await _attendanceRepository
+                        .GetAllEmployeeMonthlyAttendanceAsync(
+                            companyId,
+                            branchId,
+                            month,
+                            year,
+                            departmentId
+                        );
+
+                if (response.Status == 0)
+                {
+                    return BadRequest(response);
+                }
+
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    new
+                    {
+                        status = 0,
+                        message = ex.Message
+                    }
+                );
+            }
+        }
+
+
+        [HttpPost("UpdateRole")]
+        public async Task<IActionResult> UpdateRole(
+            [FromBody] UpdateRoleRequest request)
+        {
+            var response =
+                await _commonRepository.UpdateRole(request);
+
+            return Ok(response);
+        }
+
+
+
+
+
+
+
+
 
 
 

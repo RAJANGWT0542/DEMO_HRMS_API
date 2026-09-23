@@ -22,7 +22,7 @@ namespace HRManagement.API.Models
         public decimal OtherDeduction { get; set; } = 0;
 
         public DateTime EffectiveFrom { get; set; }
-
+        public decimal AnnualCTC { get; set; } = 0;
         public int? CreatedBy { get; set; }
     }
 }

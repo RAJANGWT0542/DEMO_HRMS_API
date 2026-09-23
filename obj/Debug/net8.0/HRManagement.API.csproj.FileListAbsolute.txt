@@ -195,3 +195,8 @@
 /Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/obj/Debug/net8.0/HRManagement.API.pdb
 /Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/obj/Debug/net8.0/HRManagement.API.genruntimeconfig.cache
 /Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/obj/Debug/net8.0/ref/HRManagement.API.dll
+/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/StackExchange.Redis.dll
+/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/RESPite.dll
+/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/System.Diagnostics.DiagnosticSource.dll
+/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/System.IO.Hashing.dll
+/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/System.IO.Pipelines.dll

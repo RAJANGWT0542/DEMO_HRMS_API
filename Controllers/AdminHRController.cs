@@ -7,6 +7,7 @@ using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Department;
 using HRManagement.API.Models.Designation;
 using HRManagement.API.Models.Employee;
+using HRManagement.API.Models.EmployeePermission;
 using HRManagement.API.Models.Leave;
 using HRManagement.API.Models.OTP;
 using HRManagement.API.Models.Request;
@@ -27,19 +28,22 @@ namespace HRManagement.API.Controllers
         private readonly INotificationRepository _notificationRepository;
 
         private readonly FirebaseNotificationService _firebaseNotificationService;
+        private readonly IEmployeePermissionRepository _repository;
 
         public AdminHrController(
         IEmployeeRepository employeeRepository,
         IHtmlToPdfService htmlToPdfService,
         IAdminHRRepository adminHrRepository,
         INotificationRepository notificationRepository,
-        FirebaseNotificationService firebaseNotificationService)
+        FirebaseNotificationService firebaseNotificationService,
+        IEmployeePermissionRepository repository)
         {
             _employeeRepository = employeeRepository;
             _htmlToPdfService = htmlToPdfService;
             _adminHrRepository = adminHrRepository;
             _notificationRepository = notificationRepository;
             _firebaseNotificationService = firebaseNotificationService;
+            _repository = repository;
         }
 
         [HttpPost("GetEmployees")]
@@ -928,5 +932,463 @@ namespace HRManagement.API.Controllers
 
             return BadRequest(response);
         }
+
+
+
+
+        [HttpPost("update")]
+        public async Task<IActionResult> UpdateEmployeePermission(
+    [FromBody] UpdateEmployeePermissionRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Request is required."
+                    });
+                }
+
+                if (request.PermissionId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Invalid PermissionId."
+                    });
+                }
+
+                if (request.ModifiedBy <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "ModifiedBy is required."
+                    });
+                }
+
+                if (request.FromDate == default)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "FromDate is required."
+                    });
+                }
+
+                if (request.ToDate == default)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "ToDate is required."
+                    });
+                }
+
+                if (request.ToDate < request.FromDate)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "ToDate cannot be earlier than FromDate."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.HospitalName))
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "HospitalName is required."
+                    });
+                }
+
+                var response = await _repository.UpdateEmployeePermissionAsync(
+                    request,
+                    request.ModifiedBy
+                );
+
+                if (response == null)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "No response received."
+                    });
+                }
+
+                if (response.Status == 1)
+                    return Ok(response);
+
+                return BadRequest(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    new
+                    {
+                        status = 0,
+                        message = ex.Message
+                    }
+                );
+            }
+        }
+
+
+        [HttpGet("GetEmployeesJoinedLast30Days")]
+        public async Task<IActionResult> GetEmployeesJoinedLast30Days(
+        [FromQuery] GetEmployeesJoinedLast30DaysRequest request)
+        {
+            var response = await _adminHrRepository.GetEmployeesJoinedLast30Days(request);
+            return Ok(response);
+        }
+
+        [HttpGet("resignations")]
+        public async Task<IActionResult> GetEmployeeResignations(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId,
+        [FromQuery] int? employeeId = null,
+        [FromQuery] string? status = null,
+        [FromQuery] DateTime? fromDate = null,
+        [FromQuery] DateTime? toDate = null)
+        {
+            var request = new GetEmployeeResignationsRequest
+            {
+                CompanyId = companyId,
+                BranchId = branchId,
+                EmployeeId = employeeId,
+                Status = status,
+                FromDate = fromDate,
+                ToDate = toDate
+            };
+
+            var response =
+                await _employeeRepository
+                    .GetEmployeeResignationsAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpPost("approve-resignation")]
+        public async Task<IActionResult> ApproveEmployeeResignation(
+        [FromBody] ApproveEmployeeResignationRequest request)
+        {
+            var response = await _employeeRepository
+                .ApproveEmployeeResignationAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpGet("employee-status-summary")]
+        public async Task<IActionResult> GetEmployeeStatusSummary(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId,
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate)
+        {
+            var request = new GetEmployeeStatusSummaryRequest
+            {
+                CompanyId = companyId,
+                BranchId = branchId,
+                FromDate = fromDate,
+                ToDate = toDate
+            };
+
+            var response = await _employeeRepository
+                .GetEmployeeStatusSummaryAsync(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpPost("generate-monthly-payroll")]
+        public async Task<IActionResult> GenerateMonthlyPayroll(
+        [FromBody] GenerateMonthlyPayrollRequest request)
+        {
+            var response = await _employeeRepository.GenerateMonthlyPayrollAsync(request);
+            if (response.Status == 1)
+                return Ok(response);
+            return BadRequest(response);
+        }
+
+        [HttpGet("salary-distribution-ctc")]
+        public async Task<IActionResult> GetSalaryDistributionCTC(
+    [FromQuery] int companyId,
+    [FromQuery] int branchId)
+        {
+            try
+            {
+                if (companyId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "CompanyId is required.",
+                        Data = null
+                    });
+                }
+
+                if (branchId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "BranchId is required.",
+                        Data = null
+                    });
+                }
+                var result = await _adminHrRepository
+                    .GetSalaryDistributionCTCAsync(companyId, branchId);
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Salary distribution fetched successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpGet("leave-summary")]
+        public async Task<IActionResult> GetLeaveSummary(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId,
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate)
+        {
+            try
+            {
+                if (companyId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "CompanyId is required.",
+                        Data = null
+                    });
+                }
+
+                if (branchId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "BranchId is required.",
+                        Data = null
+                    });
+                }
+
+                if (fromDate > toDate)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "FromDate cannot be greater than ToDate.",
+                        Data = null
+                    });
+                }
+
+                var result = await _adminHrRepository.GetLeaveSummaryAsync(
+                    companyId,
+                    branchId,
+                    fromDate,
+                    toDate
+                );
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Leave summary fetched successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpGet("top-earners")]
+        public async Task<IActionResult> GetTopEarnersWithoutLeave(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId,
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate)
+        {
+            try
+            {
+                if (companyId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "CompanyId is required.",
+                        Data = null
+                    });
+                }
+
+                if (branchId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "BranchId is required.",
+                        Data = null
+                    });
+                }
+
+                if (fromDate > toDate)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "FromDate cannot be greater than ToDate.",
+                        Data = null
+                    });
+                }
+
+                var result = await _adminHrRepository
+                    .GetTopEarnersWithoutLeaveAsync(
+                        companyId,
+                        branchId,
+                        fromDate,
+                        toDate
+                    );
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Top earners without leave fetched successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+        [HttpGet("unread-resignations")]
+        public async Task<IActionResult> GetUnreadEmployeeResignations(
+        [FromQuery] int companyId,
+        [FromQuery] int branchId)
+        {
+            try
+            {
+                if (companyId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "CompanyId is required."
+                    });
+                }
+
+                if (branchId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "BranchId is required."
+                    });
+                }
+
+                var result = await _adminHrRepository
+                    .GetUnreadEmployeeResignationsAsync(
+                        companyId,
+                        branchId
+                    );
+
+                return Ok(new
+                {
+                    status = 1,
+                    message = "Unread employee resignations fetched successfully.",
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = ex.Message
+                });
+            }
+        }
+
+
+        [HttpPost("mark-resignation-as-read/{resignationId}")]
+        public async Task<IActionResult> MarkEmployeeResignationAsRead(
+        [FromRoute] int resignationId)
+        {
+            try
+            {
+                if (resignationId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Valid ResignationId is required."
+                    });
+                }
+                var result = await _adminHrRepository
+                    .MarkEmployeeResignationAsReadAsync(resignationId);
+
+                if (result == null)
+                {
+                    return NotFound(new
+                    {
+                        status = 0,
+                        message = "Resignation not found."
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = ex.Message
+                });
+            }
+        }
+
+
     }
 }

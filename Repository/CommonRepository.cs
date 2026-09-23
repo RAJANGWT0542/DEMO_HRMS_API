@@ -4,6 +4,7 @@ using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Employee;
 using System.Data;
+using HRManagement.API.Models.Request;
 
 namespace HRManagement.API.Repository
 {
@@ -166,6 +167,99 @@ namespace HRManagement.API.Repository
                 Data = data
             };
         }
+
+
+        public async Task<ApiResponse<dynamic>> UpdateRole(
+            UpdateRoleRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@RoleId",
+                request.RoleId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@RoleName",
+                request.RoleName,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@Description",
+                request.Description,
+                DbType.String
+            );
+
+            parameters.Add(
+                "@IsActive",
+                request.IsActive,
+                DbType.Boolean
+            );
+
+            parameters.Add(
+                "@ModifiedBy",
+                request.ModifiedBy,
+                DbType.Int32
+            );
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_UpdateRole",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // First result set
+            // Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            if (response == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message =
+                        "Stored procedure did not return any response.",
+                    Data = null
+                };
+            }
+
+            int status =
+                Convert.ToInt32(response.Status ?? 0);
+
+            string message =
+                Convert.ToString(response.Message) ?? "";
+
+            // Failed / unauthorized
+            if (status == 0)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = message,
+                    Data = null
+                };
+            }
+
+            // Second result set
+            // Updated Role
+            var role =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            return new ApiResponse<dynamic>
+            {
+                Status = status,
+                Message = message,
+                Data = role
+            };
+        }
+
+
+
 
 
 

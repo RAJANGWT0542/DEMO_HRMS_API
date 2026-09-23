@@ -627,7 +627,7 @@ namespace HRManagement.API.Repository
 
 
         public async Task<ApiResponse> GetRecentLeaveApplicationsAsync(
-    GetRecentLeaveApplicationsRequest request)
+        GetRecentLeaveApplicationsRequest request)
         {
             try
             {
@@ -670,6 +670,154 @@ namespace HRManagement.API.Repository
                 };
             }
         }
+
+        public async Task<ApiResponse<dynamic>> GetEmployeesJoinedLast30Days(
+            GetEmployeesJoinedLast30DaysRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add("@CompanyId", request.CompanyId);
+                parameters.Add("@BranchId", request.BranchId);
+                parameters.Add("@DepartmentId", request.DepartmentId);
+                var employees = await connection.QueryAsync(
+                    "SP_GetEmployeesJoinedLast30Days",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Employees joined in the last 30 days fetched successfully.",
+                    Data = employees
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+
+        public async Task<IEnumerable<dynamic>> GetSalaryDistributionCTCAsync(
+        int companyId,
+        int branchId)
+        {
+            var parameters = new DynamicParameters();
+            using var connection = _context.CreateConnection();
+            parameters.Add("@CompanyId", companyId);
+            parameters.Add("@BranchId", branchId);
+
+            var result = await connection.QueryAsync(
+                "SP_GetSalaryDistributionCTC",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+        public async Task<dynamic> GetLeaveSummaryAsync(
+        int companyId,
+        int branchId,
+        DateTime fromDate,
+        DateTime toDate)
+        {
+            var parameters = new DynamicParameters();
+            using var connection = _context.CreateConnection();
+            parameters.Add("@CompanyId", companyId);
+            parameters.Add("@BranchId", branchId);
+            parameters.Add("@FromDate", fromDate.Date);
+            parameters.Add("@ToDate", toDate.Date);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "SP_GetLeaveSummary",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var summary = await multi.ReadFirstOrDefaultAsync();
+
+            var leaves = (await multi.ReadAsync()).ToList();
+
+            return new
+            {
+                Summary = summary,
+                Leaves = leaves
+            };
+        }
+
+
+        public async Task<IEnumerable<dynamic>> GetTopEarnersWithoutLeaveAsync(
+        int companyId,
+        int branchId,
+        DateTime fromDate,
+        DateTime toDate)
+        {
+            var parameters = new DynamicParameters();
+            using var connection = _context.CreateConnection();
+            parameters.Add("@CompanyId", companyId);
+            parameters.Add("@BranchId", branchId);
+            parameters.Add("@FromDate", fromDate.Date);
+            parameters.Add("@ToDate", toDate.Date);
+
+            var result = await connection.QueryAsync(
+                "SP_GetTopEarnersWithoutLeave",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+        public async Task<IEnumerable<dynamic>> GetUnreadEmployeeResignationsAsync(
+        int companyId,
+        int branchId)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add("@CompanyId", companyId);
+            parameters.Add("@BranchId", branchId);
+            var result = await connection.QueryAsync<dynamic>(
+                "SP_GetUnreadEmployeeResignations",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+        public async Task<dynamic> MarkEmployeeResignationAsReadAsync(int resignationId)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@ResignationId", resignationId);
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "SP_MarkEmployeeResignationAsRead",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+
+
+
 
 
     }

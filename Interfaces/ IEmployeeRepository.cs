@@ -57,5 +57,14 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> UpdateClientSideEmployeeAllowedToDateAsync(UpdateClientSideEmployeeAllowedToDateRequest request);
         Task<ApiResponse<dynamic>> GetEmployeeAllocatedLeaveTypesAsync(GetEmployeeAllocatedLeaveTypesRequest request);
         Task<ApiResponse<dynamic>> GetEmployeeWorkAnniversariesAsync(GetEmployeeWorkAnniversariesRequest request);
+        Task<ApiResponse<dynamic>> UpdateEmployeeAsync(
+            UpdateEmployeeRequest request
+        );
+        Task<ApiResponse<dynamic>> InsertEmployeeResignationAsync(InsertEmployeeResignationRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeResignationsAsync(GetEmployeeResignationsRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeGenderAndTypeSummaryAsync(GetEmployeeGenderAndTypeSummaryRequest request);
+        Task<ApiResponse<dynamic>> ApproveEmployeeResignationAsync(ApproveEmployeeResignationRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeStatusSummaryAsync(GetEmployeeStatusSummaryRequest request);
+        Task<ApiResponse<dynamic>> GenerateMonthlyPayrollAsync(GenerateMonthlyPayrollRequest request);
     }
 }

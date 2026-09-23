@@ -25,5 +25,13 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse> MarkWorkFromHomeAsReadAsync(int workFromHomeId);
         Task<ApiResponse> GetEmployeeSalaryStructure(GetEmployeeSalaryStructureRequest request);
         Task<ApiResponse> GetRecentLeaveApplicationsAsync(GetRecentLeaveApplicationsRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeesJoinedLast30Days(GetEmployeesJoinedLast30DaysRequest request);
+        Task<IEnumerable<dynamic>> GetSalaryDistributionCTCAsync(int companyId, int branchId);
+        Task<dynamic> GetLeaveSummaryAsync(int companyId, int branchId, DateTime fromDate, DateTime toDate);
+        Task<IEnumerable<dynamic>> GetTopEarnersWithoutLeaveAsync(int companyId, int branchId, DateTime fromDate, DateTime toDate);
+        Task<IEnumerable<dynamic>> GetUnreadEmployeeResignationsAsync(int companyId, int branchId);
+        Task<dynamic> MarkEmployeeResignationAsReadAsync(int resignationId);
+
+
     }
 }

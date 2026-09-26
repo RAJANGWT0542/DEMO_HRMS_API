@@ -342,10 +342,10 @@ namespace HRManagement.API.Repository
                 DbType.Int32
             );
             using var multi = await connection.QueryMultipleAsync(
-                "SP_GetAllEmployeeMonthlyAttendance",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
+                    "SP_GetAllEmployeeMonthlyAttendance",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
             var statusResponse =
                 await multi.ReadFirstOrDefaultAsync<dynamic>();
 

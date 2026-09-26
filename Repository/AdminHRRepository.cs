@@ -815,6 +815,25 @@ namespace HRManagement.API.Repository
         }
 
 
+        public async Task<IEnumerable<dynamic>> GetEmployeesByDepartmentIdAsync(
+        int departmentId)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add(
+                "@DepartmentId",
+                departmentId,
+                DbType.Int32
+            );
+            var result = await connection.QueryAsync(
+                "SP_GetEmployeesByDepartmentIdApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+            return result;
+        }
+
+
 
 
 

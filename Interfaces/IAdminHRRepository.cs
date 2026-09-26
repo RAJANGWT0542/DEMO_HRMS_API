@@ -31,6 +31,7 @@ namespace HRManagement.API.Interfaces
         Task<IEnumerable<dynamic>> GetTopEarnersWithoutLeaveAsync(int companyId, int branchId, DateTime fromDate, DateTime toDate);
         Task<IEnumerable<dynamic>> GetUnreadEmployeeResignationsAsync(int companyId, int branchId);
         Task<dynamic> MarkEmployeeResignationAsReadAsync(int resignationId);
+        Task<IEnumerable<dynamic>> GetEmployeesByDepartmentIdAsync(int departmentId);
 
 
     }

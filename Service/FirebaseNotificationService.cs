@@ -23,6 +23,14 @@ namespace HRManagement.API.Service
 
             try
             {
+                var content = File.ReadAllText(resolvedPath);
+                if (content.Contains("YOUR_FIREBASE_PROJECT_ID") || content.Contains("YOUR_PRIVATE_KEY"))
+                {
+                    _isEnabled = false;
+                    Console.WriteLine("Firebase push notifications are disabled because firebase-service-account.json contains placeholder values. Replace it with your valid Firebase service account JSON key file from Firebase Console.");
+                    return;
+                }
+
                 if (FirebaseApp.DefaultInstance == null)
                 {
                     FirebaseApp.Create(new AppOptions
@@ -32,6 +40,7 @@ namespace HRManagement.API.Service
                 }
 
                 _isEnabled = true;
+                Console.WriteLine("Firebase push notifications initialized successfully.");
             }
             catch (Exception ex)
             {

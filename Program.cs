@@ -68,6 +68,8 @@ builder.Services.AddSingleton<FirebaseNotificationService>();
 builder.Services.AddScoped<IChangePasswordRepository, ChangePasswordRepository>();
 builder.Services.AddScoped<IEmployeePermissionRepository, EmployeePermissionRepository>();
 builder.Services.AddScoped<IDutyRosterRepository, DutyRosterRepository>();
+builder.Services.AddScoped<ICandidateInterviewRepository, CandidateInterviewRepository>();
+builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 var app = builder.Build();
 
 app.UseCors(policy =>

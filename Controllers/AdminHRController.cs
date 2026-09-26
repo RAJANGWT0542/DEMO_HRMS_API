@@ -1390,5 +1390,38 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpGet("employees-by-departmentId")]
+        public async Task<IActionResult> GetEmployeesByDepartment(
+            [FromQuery] int departmentId)
+        {
+            try
+            {
+                if (departmentId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        status = 0,
+                        message = "Valid DepartmentId is required."
+                    });
+                }
+                var result = await _adminHrRepository.GetEmployeesByDepartmentIdAsync(departmentId);
+                return Ok(new
+                {
+                    status = 1,
+                    message = "Employees fetched successfully.",
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = ex.Message
+                });
+            }
+        }
+
+
     }
 }

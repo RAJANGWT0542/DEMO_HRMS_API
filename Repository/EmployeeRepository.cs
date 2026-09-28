@@ -2778,6 +2778,182 @@ namespace HRManagement.API.Repository
         }
 
 
+        public async Task<dynamic> CheckClientSideEmployeeAllowedAsync(int employeeId)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add("@EmployeeId", employeeId, DbType.Int32);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SP_CheckClientSideEmployeeAllowed",
+                    parameters,
+            commandType: CommandType.StoredProcedure
+        );
+
+                return result;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public async Task<dynamic> AddEmployeeOvertimeAllowedAsync(
+    AddEmployeeOvertimeAllowedRequest request)
+        {
+            try
+            {
+                var parameters = new DynamicParameters();
+
+                using var connection = _context.CreateConnection();
+
+                parameters.Add(
+                    "@EmployeeId",
+                    request.EmployeeId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@PermissionDate",
+                    request.PermissionDate.Date,
+                    DbType.Date
+                );
+
+                parameters.Add(
+                    "@PermissionType",
+                    request.PermissionType,
+                    DbType.String
+                );
+
+                parameters.Add(
+                    "@HolidayId",
+                    request.HolidayId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@Reason",
+                    request.Reason,
+                    DbType.String
+                );
+
+                parameters.Add(
+                    "@CreatedBy",
+                    request.CreatedBy,
+                    DbType.Int32
+                );
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SP_AddEmployeeOvertimeAllowed",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return result;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public async Task<dynamic> CheckEmployeeAttendanceAllowedAsync(
+            int? employeeId,
+            DateTime? fromDate,
+            DateTime? toDate)
+        {
+            try
+            {
+                var parameters = new DynamicParameters();
+
+                parameters.Add(
+                    "@EmployeeId",
+                    employeeId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@FromDate",
+                    fromDate?.Date,
+                    DbType.Date
+                );
+
+                parameters.Add(
+                    "@ToDate",
+                    toDate?.Date,
+                    DbType.Date
+                );
+
+                using var connection = _context.CreateConnection();
+
+                var result = await connection.QueryAsync<dynamic>(
+                    "SP_CheckEmployeeAttendanceAllowed",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return result;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
+
+        public async Task<dynamic> AddAppVersionAsync(AppVersionRequest request)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@Platform", request.Platform, DbType.String);
+            parameters.Add("@VersionCode", request.VersionCode, DbType.Int32);
+            parameters.Add("@VersionName", request.VersionName, DbType.String);
+            parameters.Add("@DownloadUrl", request.DownloadUrl, DbType.String);
+            parameters.Add("@ReleaseNotes", request.ReleaseNotes, DbType.String);
+            parameters.Add("@IsMandatory", request.IsMandatory, DbType.Boolean);
+            parameters.Add("@IsActive", request.IsActive, DbType.Boolean);
+
+            using var connection = _context.CreateConnection();
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "SP_AddAppVersion",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+
+        public async Task<dynamic> GetLatestAppVersionAsync(string platform)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@Platform",
+                platform,
+                DbType.String
+            );
+
+            using var connection = _context.CreateConnection();
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "SP_GetLatestAppVersion",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+
+
+
 
 
     }

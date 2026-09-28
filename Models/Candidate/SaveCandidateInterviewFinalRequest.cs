@@ -5,6 +5,7 @@ namespace HRManagement.API.Models
         // =====================================================
         // CANDIDATE INFORMATION
         // =====================================================
+        public int? CandidateInterviewId { get; set; }
 
         public string? CandidateName { get; set; }
 

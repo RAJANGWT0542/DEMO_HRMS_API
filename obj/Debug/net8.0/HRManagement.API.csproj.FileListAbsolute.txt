@@ -200,4 +200,3 @@
 /Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/System.Diagnostics.DiagnosticSource.dll
 /Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/System.IO.Hashing.dll
 /Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/System.IO.Pipelines.dll
-/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/bin/Debug/net8.0/firebase-service-account.json

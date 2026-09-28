@@ -24,5 +24,7 @@ namespace HRManagement.API.Interfaces
         Task<dynamic> GetCandidateInterviewFinalAsync(GetCandidateInterviewRequest request);
         Task<dynamic> ConvertSelectedCandidateToEmployeeAsync(ConvertSelectedCandidateRequest request);
         Task<dynamic> UpdateCandidateInterviewStatusAsync(UpdateCandidateInterviewStatusRequest request);
+
+        Task<dynamic> DeactivateCandidateInterviewAsync(int candidateInterviewId, int? modifiedBy);
     }
 }

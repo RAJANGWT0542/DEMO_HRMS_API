@@ -1,6 +1,7 @@
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models;
 using HRManagement.API.Models.Candidate;
+using HRManagement.API.Models.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
@@ -726,6 +727,60 @@ namespace HRManagement.API.Controllers
                     status = 0,
                     message = "An error occurred while updating candidate interview status.",
                     details = ex.Message
+                });
+            }
+        }
+
+
+
+
+        [HttpPost("deactivate-candidate-interview")]
+        public async Task<IActionResult> DeactivateCandidateInterview(
+                [FromQuery] int candidateInterviewId,
+                [FromQuery] int? modifiedBy = null)
+        {
+            try
+            {
+                if (candidateInterviewId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "CandidateInterviewId is required.",
+                        Data = null
+                    });
+                }
+
+                var result =
+                    await _repository.DeactivateCandidateInterviewAsync(
+                        candidateInterviewId,
+                        modifiedBy
+                    );
+
+                if (result == null)
+                {
+                    return NotFound(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Candidate interview record not found.",
+                        Data = null
+                    });
+                }
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = result.Status,
+                    Message = result.Message,
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
                 });
             }
         }

@@ -1,5 +1,8 @@
+using System.Text.Json;
 using HRManagement.API.Interfaces;
+using HRManagement.API.Models;
 using HRManagement.API.Models.Attendance;
+using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
 using Microsoft.AspNetCore.Mvc;
@@ -416,6 +419,271 @@ namespace HRManagement.API.Controllers
 
             return BadRequest(response);
         }
+
+        [HttpGet("check-client-side-allowed")]
+        public async Task<IActionResult> CheckClientSideEmployeeAllowed(
+                [FromQuery] int employeeId)
+        {
+            try
+            {
+                if (employeeId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "EmployeeId is required.",
+                        Data = null
+                    });
+                }
+
+                var result = await _employeeRepository
+                    .CheckClientSideEmployeeAllowedAsync(employeeId);
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Client side permission checked successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpPost("add-overtime-permission")]
+        public async Task<IActionResult> AddEmployeeOvertimeAllowed(
+        [FromBody] AddEmployeeOvertimeAllowedRequest request)
+        {
+            try
+            {
+                if (request.EmployeeId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "EmployeeId is required.",
+                        Data = null
+                    });
+                }
+
+                if (request.PermissionDate == default)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "PermissionDate is required.",
+                        Data = null
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.PermissionType))
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "PermissionType is required.",
+                        Data = null
+                    });
+                }
+
+                if (request.CreatedBy <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "CreatedBy is required.",
+                        Data = null
+                    });
+                }
+
+                var result = await _employeeRepository.AddEmployeeOvertimeAllowedAsync(request);
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Overtime permission added successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpGet("check-attendance-allowed")]
+        public async Task<IActionResult> CheckEmployeeAttendanceAllowed(
+            [FromQuery] int? employeeId = null,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null)
+        {
+            try
+            {
+                if (fromDate.HasValue &&
+                    toDate.HasValue &&
+                    fromDate.Value.Date > toDate.Value.Date)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "FromDate cannot be greater than ToDate.",
+                        Data = null
+                    });
+                }
+
+                var result = await _employeeRepository.CheckEmployeeAttendanceAllowedAsync(employeeId, fromDate, toDate);
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Attendance permission data fetched successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+
+        [HttpPost("add-app-version")]
+        public async Task<IActionResult> AddAppVersion(
+            [FromBody] AppVersionRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Request data is required.",
+                        Data = null
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Platform))
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Platform is required.",
+                        Data = null
+                    });
+                }
+
+                if (request.VersionCode <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "VersionCode must be greater than 0.",
+                        Data = null
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.VersionName))
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "VersionName is required.",
+                        Data = null
+                    });
+                }
+
+                var result = await _employeeRepository
+                    .AddAppVersionAsync(request);
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = result?.Status ?? 0,
+                    Message = result?.Message ?? "Unable to save app version.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+
+        [HttpGet("latest-app-version")]
+        public async Task<IActionResult> GetLatestAppVersion(
+            [FromQuery] string platform)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(platform))
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Platform is required.",
+                        Data = null
+                    });
+                }
+
+                var result = await _employeeRepository
+                    .GetLatestAppVersionAsync(platform);
+
+                if (result == null)
+                {
+                    return NotFound(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = $"No active version found for {platform}.",
+                        Data = null
+                    });
+                }
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Latest app version fetched successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+
 
 
     }

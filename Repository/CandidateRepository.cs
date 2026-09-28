@@ -415,10 +415,23 @@ namespace HRManagement.API.Repository
 
 
         public async Task<dynamic> SaveCandidateInterviewFinalAsync(
-                SaveCandidateInterviewFinalRequest request)
+    SaveCandidateInterviewFinalRequest request)
         {
             var parameters = new DynamicParameters();
+
             using var connection = _context.CreateConnection();
+
+            // =====================================================
+            // CANDIDATE ID
+            // 0 / NULL = CREATE
+            // > 0      = UPDATE
+            // =====================================================
+
+            parameters.Add(
+                "@CandidateInterviewId",
+                request.CandidateInterviewId,
+                DbType.Int32);
+
 
             // =====================================================
             // CANDIDATE
@@ -567,6 +580,12 @@ namespace HRManagement.API.Repository
             parameters.Add(
                 "@CreatedBy",
                 request.CreatedBy);
+
+
+            // =====================================================
+            // EXECUTE STORED PROCEDURE
+            // =====================================================
+
             return await connection.QueryFirstOrDefaultAsync<dynamic>(
                 "SP_SaveCandidateInterviewFinalApp",
                 parameters,
@@ -673,10 +692,9 @@ namespace HRManagement.API.Repository
 
 
         public async Task<dynamic> UpdateCandidateInterviewStatusAsync(
-            UpdateCandidateInterviewStatusRequest request)
+        UpdateCandidateInterviewStatusRequest request)
         {
             var parameters = new DynamicParameters();
-            using var connection = _context.CreateConnection();
 
             parameters.Add(
                 "@CandidateInterviewId",
@@ -718,22 +736,58 @@ namespace HRManagement.API.Repository
                 request.ModifiedBy
             );
 
+            using var connection = _context.CreateConnection();
+
             using var multi = await connection.QueryMultipleAsync(
                 "SP_UpdateCandidateInterviewStatusApp",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
 
-            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
+            // Result 1: Status + Message
+            var response =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
 
-            var candidate = await multi.ReadFirstOrDefaultAsync<dynamic>();
+            // Result 2: Candidate + Employee information
+            var candidate =
+                await multi.ReadFirstOrDefaultAsync<dynamic>();
 
             return new
             {
-                response?.Status,
-                response?.Message,
+                Status = response?.Status,
+                Message = response?.Message,
                 Candidate = candidate
             };
+        }
+
+
+        public async Task<dynamic> DeactivateCandidateInterviewAsync(
+            int candidateInterviewId,
+            int? modifiedBy)
+        {
+            var parameters = new DynamicParameters();
+
+            parameters.Add(
+                "@CandidateInterviewId",
+                candidateInterviewId,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@ModifiedBy",
+                modifiedBy,
+                DbType.Int32
+            );
+
+            using var connection = _context.CreateConnection();
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "SP_DeactivateCandidateInterview",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
         }
 
 

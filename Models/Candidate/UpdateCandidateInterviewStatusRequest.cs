@@ -16,6 +16,7 @@ namespace HRManagement.API.Models
 
         public string? InterviewPanelRemark { get; set; }
 
+
         public int? ModifiedBy { get; set; }
     }
 }

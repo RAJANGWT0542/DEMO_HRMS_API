@@ -5,10 +5,12 @@ using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class EmployeeController : ControllerBase
@@ -680,6 +682,29 @@ namespace HRManagement.API.Controllers
                     Data = null
                 });
             }
+        }
+
+
+        [HttpGet("employee-360")]
+        public async Task<IActionResult> GetEmployee60(
+                [FromQuery] int employeeId,
+                [FromQuery] int month,
+                [FromQuery] int year)
+        {
+            var request = new GetEmployee60Request
+            {
+                EmployeeId = employeeId,
+                Month = month,
+                Year = year
+            };
+
+            var response =
+                await _employeeRepository.GetEmployee60Async(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
         }
 
 

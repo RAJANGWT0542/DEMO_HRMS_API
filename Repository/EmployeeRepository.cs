@@ -2949,6 +2949,90 @@ namespace HRManagement.API.Repository
 
             return result;
         }
+        public async Task<ApiResponse<dynamic>> GetEmployee60Async(
+                GetEmployee60Request request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add("@EmployeeId", request.EmployeeId);
+                parameters.Add("@Month", request.Month);
+                parameters.Add("@Year", request.Year);
+
+                using var multi = await connection.QueryMultipleAsync(
+                    "dbo.SP_GetEmployee60",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+                var employeeDetails = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var attendanceSummary = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var dailyAttendance = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var wfhDetails = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var leaveDetails = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var holidays = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var salaryStructure = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var monthlySalary = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var yearlyAttendance = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+                var finalResponse = (await multi.ReadAsync<dynamic>())
+                    .FirstOrDefault();
+                if (finalResponse == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from stored procedure."
+                    };
+                }
+                if (Convert.ToInt32(finalResponse.Status) == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = finalResponse.Message?.ToString()
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = finalResponse.Message?.ToString()
+                        ?? "Employee dashboard loaded successfully.",
+
+                    Data = new
+                    {
+                        EmployeeDetails = employeeDetails.FirstOrDefault(),
+                        AttendanceSummary = attendanceSummary.FirstOrDefault(),
+                        DailyAttendance = dailyAttendance,
+                        WFHDetails = wfhDetails,
+                        LeaveDetails = leaveDetails,
+                        Holidays = holidays,
+                        SalaryStructure = salaryStructure.FirstOrDefault(),
+                        MonthlySalary = monthlySalary.FirstOrDefault(),
+                        YearlyAttendance = yearlyAttendance.FirstOrDefault()
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message
+                };
+            }
+        }
+
+
 
 
 

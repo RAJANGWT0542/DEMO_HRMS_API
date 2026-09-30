@@ -1,10 +1,12 @@
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Notification;
 using HRManagement.API.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class NotificationController : ControllerBase

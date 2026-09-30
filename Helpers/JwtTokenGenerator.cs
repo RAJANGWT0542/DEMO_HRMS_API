@@ -46,7 +46,7 @@ namespace HRManagement.API.Helpers
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(
-                    Convert.ToDouble(_configuration["Jwt:DurationInMinutes"])),
+                    Convert.ToDouble(_configuration["Jwt:DurationInMinutes"] ?? "10")),
                 signingCredentials: credentials
             );
 

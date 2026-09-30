@@ -76,5 +76,8 @@ namespace HRManagement.API.Interfaces
         Task<dynamic> AddAppVersionAsync(AppVersionRequest request);
 
         Task<dynamic> GetLatestAppVersionAsync(string platform);
+        Task<ApiResponse<dynamic>> GetEmployee60Async(
+            GetEmployee60Request request
+        );
     }
 }

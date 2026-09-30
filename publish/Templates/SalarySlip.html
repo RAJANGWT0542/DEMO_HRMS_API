@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <title>
+        Salary Slip - {{SalaryMonthName}} {{SalaryYear}} - {{EmployeeName}}
+    </title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .salary-title {
+            font-size: 28px;
+            margin-top: 10px;
+        }
+
+        .employee-section {
+            margin-top: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+        }
+
+        .attendance {
+            margin-top: 25px;
+        }
+
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .attendance-box {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .attendance-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        th {
+            text-align: left;
+        }
+
+        .amount {
+            text-align: right;
+        }
+
+        .total {
+            font-weight: bold;
+        }
+
+        .net-salary {
+            margin-top: 25px;
+            padding: 15px;
+            border: 2px solid #333;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        @media print {
+            body {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- COMPANY -->
+
+    <div class="header">
+
+        <div class="company-name">
+            {{CompanyName}}
+        </div>
+
+        <div>
+            {{BranchName}}
+        </div>
+
+        <div class="salary-title">
+            SALARY SLIP
+        </div>
+
+        <div>
+            {{SalaryPeriod}}
+        </div>
+
+    </div>
+
+
+    <!-- EMPLOYEE INFORMATION -->
+
+    <div class="employee-section">
+
+        <h3>Employee Information</h3>
+
+        <div class="info-grid">
+
+            <div>
+                <span class="info-label">
+                    Employee Name:
+                </span>
+
+                {{EmployeeName}}
+            </div>
+
+            <div>
+                <span class="info-label">
+                    Employee Code:
+                </span>
+
+                {{EmployeeCode}}
+            </div>
+
+            <div>
+                <span class="info-label">
+                    Salary Month:
+                </span>
+
+                {{SalaryMonthName}}
+            </div>
+
+            <div>
+                <span class="info-label">
+                    Salary Year:
+                </span>
+
+                {{SalaryYear}}
+            </div>
+
+            <div>
+                <span class="info-label">
+                    Salary ID:
+                </span>
+
+                {{SalaryId}}
+            </div>
+
+            <div>
+                <span class="info-label">
+                    Generated Date:
+                </span>
+
+                {{GeneratedDate}}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ATTENDANCE -->
+
+    <div class="attendance">
+
+        <h3>Attendance Summary</h3>
+
+        <div class="attendance-grid">
+
+            <div class="attendance-box">
+                <div class="attendance-value">
+                    {{WorkingDays}}
+                </div>
+
+                <div>
+                    Working Days
+                </div>
+            </div>
+
+
+            <div class="attendance-box">
+                <div class="attendance-value">
+                    {{PresentDays}}
+                </div>
+
+                <div>
+                    Present
+                </div>
+            </div>
+
+
+            <div class="attendance-box">
+                <div class="attendance-value">
+                    {{AbsentDays}}
+                </div>
+
+                <div>
+                    Absent
+                </div>
+            </div>
+
+
+            <div class="attendance-box">
+                <div class="attendance-value">
+                    {{PaidLeaveDays}}
+                </div>
+
+                <div>
+                    Paid Leave
+                </div>
+            </div>
+
+
+            <div class="attendance-box">
+                <div class="attendance-value">
+                    {{UnpaidLeaveDays}}
+                </div>
+
+                <div>
+                    Unpaid Leave
+                </div>
+            </div>
+
+
+            <div class="attendance-box">
+                <div class="attendance-value">
+                    {{PayableDays}}
+                </div>
+
+                <div>
+                    Payable Days
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SALARY -->
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th colspan="2">
+                    Earnings
+                </th>
+
+                <th colspan="2">
+                    Deductions
+                </th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            <tr>
+
+                <td>
+                    Basic Salary
+                </td>
+
+                <td class="amount">
+                    ₹{{BasicSalary}}
+                </td>
+
+                <td>
+                    PF
+                </td>
+
+                <td class="amount">
+                    ₹{{PFEmployee}}
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    HRA
+                </td>
+
+                <td class="amount">
+                    ₹{{HRA}}
+                </td>
+
+                <td>
+                    ESIC
+                </td>
+
+                <td class="amount">
+                    ₹{{ESICEmployee}}
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    TA
+                </td>
+
+                <td class="amount">
+                    ₹{{TA}}
+                </td>
+
+                <td>
+                    Professional Tax
+                </td>
+
+                <td class="amount">
+                    ₹{{ProfessionalTax}}
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    DA
+                </td>
+
+                <td class="amount">
+                    ₹{{DA}}
+                </td>
+
+                <td>
+                    TDS
+                </td>
+
+                <td class="amount">
+                    ₹{{TDS}}
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    Conveyance Allowance
+                </td>
+
+                <td class="amount">
+                    ₹{{ConveyanceAllowance}}
+                </td>
+
+                <td>
+                    Other Deduction
+                </td>
+
+                <td class="amount">
+                    ₹{{OtherDeduction}}
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    Medical Allowance
+                </td>
+
+                <td class="amount">
+                    ₹{{MedicalAllowance}}
+                </td>
+
+                <td>
+                </td>
+
+                <td>
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    Special Allowance
+                </td>
+
+                <td class="amount">
+                    ₹{{SpecialAllowance}}
+                </td>
+
+                <td>
+                </td>
+
+                <td>
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    Other Allowance
+                </td>
+
+                <td class="amount">
+                    ₹{{OtherAllowance}}
+                </td>
+
+                <td>
+                </td>
+
+                <td>
+                </td>
+
+            </tr>
+
+
+            <tr class="total">
+
+                <td>
+                    Gross Salary
+                </td>
+
+                <td class="amount">
+                    ₹{{GrossSalary}}
+                </td>
+
+                <td>
+                    Total Deduction
+                </td>
+
+                <td class="amount">
+                    ₹{{TotalDeduction}}
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+
+    <!-- NET SALARY -->
+
+    <div class="net-salary">
+
+        <span>
+            Net Payable Salary
+        </span>
+
+        <span>
+            ₹{{NetSalary}}
+        </span>
+
+    </div>
+
+
+    <div style="margin-top: 15px;">
+
+        <strong>
+            Amount in Words:
+        </strong>
+
+        {{NetSalaryInWords}}
+
+    </div>
+
+
+    <!-- PAYMENT -->
+
+    <div style="margin-top: 20px;">
+
+        <strong>
+            Payment Status:
+        </strong>
+
+        {{PaymentStatus}}
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div style="
+        margin-top: 50px;
+        text-align: center;
+        font-size: 12px;
+    ">
+
+        This is a system generated salary slip.
+
+    </div>
+
+</body>
+</html>

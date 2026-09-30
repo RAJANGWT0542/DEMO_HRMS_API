@@ -14,10 +14,12 @@ using HRManagement.API.Models.Request;
 using HRManagement.API.Models.Requests;
 using HRManagement.API.Repository;
 using HRManagement.API.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class AdminHrController : ControllerBase

@@ -2,10 +2,12 @@ using HRManagement.API.Interfaces;
 using HRManagement.API.Models;
 using HRManagement.API.Models.Candidate;
 using HRManagement.API.Models.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CandidateInterviewController : ControllerBase

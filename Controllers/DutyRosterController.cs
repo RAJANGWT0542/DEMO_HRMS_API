@@ -1,9 +1,11 @@
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/duty-roster")]
     public class DutyRosterController : ControllerBase

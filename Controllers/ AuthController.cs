@@ -3,10 +3,12 @@ using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Auth;
 using HRManagement.API.Models.SMS;
 using HRManagement.API.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
@@ -23,6 +25,7 @@ namespace HRManagement.API.Controllers
             _otpService = otpService;
         }
 
+        [AllowAnonymous]
         [HttpPost("Login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
@@ -43,6 +46,7 @@ namespace HRManagement.API.Controllers
             return Ok(response);
         }
 
+        [AllowAnonymous]
         [HttpPost("Logout")]
         public async Task<IActionResult> Logout(LogoutRequest request)
         {
@@ -53,6 +57,7 @@ namespace HRManagement.API.Controllers
 
 
 
+        [AllowAnonymous]
         [HttpPost("SendOtp")]
         public async Task<IActionResult> SendOtp(
         [FromQuery] string contactNo)
@@ -135,6 +140,7 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [AllowAnonymous]
         [HttpPost("VerifyOtp")]
         public async Task<IActionResult> VerifyOtp(
         [FromBody] VerifyOtpRequest request)

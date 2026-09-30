@@ -4,10 +4,12 @@ using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Request;
 using HRManagement.API.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CommonController : ControllerBase

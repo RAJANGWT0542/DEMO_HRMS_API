@@ -51,10 +51,12 @@ namespace HRManagement.API.Middlewares
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
+            var baseException = exception.GetBaseException();
+
             var response = new
             {
                 error = "An unexpected error occurred.",
-                details = exception.Message // Optional: you can remove this for production to not expose exception messages
+                details = baseException?.Message ?? exception.Message
             };
 
             var jsonResponse = JsonSerializer.Serialize(response);

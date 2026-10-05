@@ -32,6 +32,14 @@ namespace HRManagement.API.Interfaces
         Task<IEnumerable<dynamic>> GetUnreadEmployeeResignationsAsync(int companyId, int branchId);
         Task<dynamic> MarkEmployeeResignationAsReadAsync(int resignationId);
         Task<IEnumerable<dynamic>> GetEmployeesByDepartmentIdAsync(int departmentId);
+        Task<dynamic?> MarkEmployeeAttendance(MarkEmployeeAttendanceRequest request);
+        Task<dynamic?> SaveLeaveTypeAsync(SaveLeaveTypeRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeOvertime(GetEmployeeOvertimeRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeOvertimeSettings();
+        Task<ApiResponse<dynamic>> SaveEmployeeOvertimeSettings(EmployeeOvertimeSettingsRequest request);
+        Task<ApiResponse<dynamic>> UpdateAttendanceOTApproval(UpdateAttendanceOTApprovalRequest request);
+        Task<ApiResponse<dynamic>> GetMonthlyOTTrend(int months = 6, int? employeeId = null);
+
 
 
     }

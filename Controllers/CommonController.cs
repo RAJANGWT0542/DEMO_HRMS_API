@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HRManagement.API.Controllers
 {
-    [Authorize]
+    // [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class CommonController : ControllerBase

@@ -16,8 +16,7 @@ namespace HRManagement.API.Repository
             _context = context;
         }
 
-        public async Task<ApiResponse> CheckInAttendance(
-    CheckInAttendanceRequest request)
+        public async Task<ApiResponse> CheckInAttendance(CheckInAttendanceRequest request)
         {
             using var connection = _context.CreateConnection();
 
@@ -41,7 +40,13 @@ namespace HRManagement.API.Repository
             parameters.Add("@DeviceName", request.DeviceName);
             parameters.Add("@DeviceIP", request.DeviceIP);
             parameters.Add("@Address", request.Address);
-            parameters.Add("@SelfieImage", request.SelfieImage);
+
+            parameters.Add(
+                "@SelfieImage",
+                request.SelfieImage,
+                DbType.String,
+                size: -1
+            );
 
             using var multi = await connection.QueryMultipleAsync(
                 "SP_CheckInAttendanceApp",
@@ -62,7 +67,7 @@ namespace HRManagement.API.Repository
                 {
                     Status = false,
                     Message = response?.Message ??
-                              "Unable to check in.",
+                            "Unable to check in.",
                     Data = null
                 };
             }

@@ -8,6 +8,7 @@ using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Leave;
 using HRManagement.API.Models.OTP;
+using Microsoft.Data.SqlClient;
 
 namespace HRManagement.API.Repository
 {
@@ -832,6 +833,300 @@ namespace HRManagement.API.Repository
             );
             return result;
         }
+
+
+
+
+        public async Task<dynamic?> MarkEmployeeAttendance(
+            MarkEmployeeAttendanceRequest request)
+        {
+            using var connection = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@CompanyId", request.CompanyId);
+            parameters.Add("@BranchId", request.BranchId);
+            parameters.Add("@CreatedBy", request.CreatedBy);
+            parameters.Add("@AttendanceDate", request.AttendanceDate, DbType.Date);
+            parameters.Add("@CheckInTime", request.CheckInTime, DbType.DateTime);
+            parameters.Add("@AttendanceStatus", request.AttendanceStatus);
+            parameters.Add("@Remarks", request.Remarks);
+            parameters.Add("@Latitude", request.Latitude, DbType.Decimal);
+            parameters.Add("@Longitude", request.Longitude, DbType.Decimal);
+            parameters.Add("@DeviceName", request.DeviceName);
+            parameters.Add("@DeviceIP", request.DeviceIP);
+            parameters.Add("@Address", request.Address);
+            parameters.Add("@WorkMode", request.WorkMode);
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "dbo.SP_MarkEmployeeAttendance",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+        public async Task<dynamic?> SaveLeaveTypeAsync(SaveLeaveTypeRequest request)
+        {
+            var parameters = new DynamicParameters();
+            using var connection = _context.CreateConnection();
+            parameters.Add("@LeaveTypeId", request.LeaveTypeId);
+            parameters.Add("@LeaveCode", request.LeaveCode);
+            parameters.Add("@LeaveName", request.LeaveName);
+            parameters.Add("@Description", request.Description);
+            parameters.Add("@IsPaid", request.IsPaid);
+            parameters.Add("@MaxDaysPerYear", request.MaxDaysPerYear);
+            parameters.Add("@CanCarryForward", request.CanCarryForward);
+            parameters.Add("@MaxCarryForwardDays", request.MaxCarryForwardDays);
+            parameters.Add("@GenderApplicable", request.GenderApplicable);
+            parameters.Add("@IsActive", request.IsActive);
+            parameters.Add("@CreatedBy", request.CreatedBy);
+            parameters.Add("@ModifiedBy", request.ModifiedBy);
+
+            return await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "SP_SaveLeaveTypeApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeOvertime(
+        GetEmployeeOvertimeRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add(
+                    "@FromDate",
+                    request.FromDate,
+                    DbType.Date
+                );
+
+                parameters.Add(
+                    "@ToDate",
+                    request.ToDate,
+                    DbType.Date
+                );
+
+                parameters.Add(
+                    "@EmployeeId",
+                    request.EmployeeId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@PageNumber",
+                    request.PageNumber,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@PageSize",
+                    request.PageSize,
+                    DbType.Int32
+                );
+
+                var result = (await connection.QueryAsync<dynamic>(
+                    "dbo.SP_GetEmployeeOvertime",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                )).ToList();
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = result.Count > 0
+                        ? "Overtime data retrieved successfully."
+                        : "No overtime data found.",
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeOvertimeSettings()
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var result = await connection.QueryAsync<dynamic>(
+                    "SP_GetEmployeeOvertimeSettings",
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Employee overtime settings fetched successfully.",
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+        public async Task<ApiResponse<dynamic>> SaveEmployeeOvertimeSettings(
+            EmployeeOvertimeSettingsRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@OvertimeSettingId", request.OvertimeSettingId);
+                parameters.Add("@DayType", request.DayType);
+                parameters.Add("@DayName", request.DayName);
+                parameters.Add("@NormalWorkingHours", request.NormalWorkingHours);
+                parameters.Add("@OvertimeEligibleAfterHours", request.OvertimeEligibleAfterHours);
+                parameters.Add("@OvertimeMultiplier", request.OvertimeMultiplier);
+                parameters.Add("@MinimumOTMinutes", request.MinimumOTMinutes);
+                parameters.Add("@IsOTAllowed", request.IsOTAllowed);
+                parameters.Add("@IsActive", request.IsActive);
+                parameters.Add("@CreatedBy", request.CreatedBy);
+                parameters.Add("@ModifiedBy", request.ModifiedBy);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_SaveEmployeeOvertimeSettings",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = request.OvertimeSettingId == 0
+                        ? "Overtime settings added successfully."
+                        : "Overtime settings updated successfully.",
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+        public async Task<ApiResponse<dynamic>> UpdateAttendanceOTApproval(
+            UpdateAttendanceOTApprovalRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@AttendanceId", request.AttendanceId);
+                parameters.Add("@OTApproved", request.OTApproved);
+                parameters.Add("@ModifiedBy", request.ModifiedBy);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SP_UpdateAttendanceOTApproval",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                if (result == null || (int)result.Status == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = result?.Message ?? "Unable to update overtime approval.",
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = result.Message,
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetMonthlyOTTrend(
+            int months = 6,
+            int? employeeId = null)
+        {
+            try
+            {
+                if (months < 1 || months > 6)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Months must be between 1 and 6.",
+                        Data = null
+                    };
+                }
+
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@Months", months);
+                parameters.Add("@EmployeeId", employeeId);
+
+                var result = await connection.QueryAsync<dynamic>(
+                    "SP_GetMonthlyOTTrend",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Monthly OT trend fetched successfully.",
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
 
 
 

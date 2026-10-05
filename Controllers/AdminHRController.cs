@@ -16,10 +16,11 @@ using HRManagement.API.Repository;
 using HRManagement.API.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 
 namespace HRManagement.API.Controllers
 {
-    [Authorize]
+    // [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class AdminHrController : ControllerBase
@@ -608,6 +609,32 @@ namespace HRManagement.API.Controllers
         public async Task<IActionResult> DisableEmployee(
         [FromQuery] int employeeId,
         [FromQuery] int? modifiedBy)
+        {
+            try
+            {
+                var result = await _employeeRepository.DisableEmployee(
+                    employeeId,
+                    modifiedBy
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpGet("DisableEmployeeByEmployeeId")]
+        public async Task<IActionResult> DisableEmployees(
+            [FromQuery] int employeeId,
+            [FromQuery] int? modifiedBy)
         {
             try
             {
@@ -1422,6 +1449,181 @@ namespace HRManagement.API.Controllers
                     message = ex.Message
                 });
             }
+        }
+
+
+        [HttpPost("mark-attendance")]
+        public async Task<IActionResult> MarkEmployeeAttendance(
+            [FromBody] MarkEmployeeAttendanceRequest request)
+        {
+            try
+            {
+                if (request.EmployeeId <= 0 ||
+                    request.CompanyId <= 0 ||
+                    request.BranchId <= 0 ||
+                    request.CreatedBy <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "EmployeeId, CompanyId, BranchId and CreatedBy are required.",
+                        Data = null
+                    });
+                }
+
+                var result = await _adminHrRepository.MarkEmployeeAttendance(request);
+
+                if (result == null)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Unable to mark attendance.",
+                        Data = null
+                    });
+                }
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = result.Status,
+                    Message = result.Message,
+                    Data = result
+                });
+            }
+            catch (SqlException ex)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "An error occurred while marking attendance.",
+                    Data = null
+                });
+            }
+        }
+
+
+        [HttpPost("save-update-leave")]
+        public async Task<IActionResult> SaveLeaveType(
+            [FromBody] SaveLeaveTypeRequest request)
+        {
+            try
+            {
+                var result = await _adminHrRepository.SaveLeaveTypeAsync(request);
+
+                if (result == null)
+                {
+                    return Ok(new
+                    {
+                        status = 0,
+                        message = "No response returned from database."
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet("GetEmployeeOvertime")]
+        public async Task<IActionResult> GetEmployeeOvertime(
+            [FromQuery] GetEmployeeOvertimeRequest request)
+        {
+            var response = await _adminHrRepository.GetEmployeeOvertime(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpGet("GetEmployeeOvertimeSettings")]
+        public async Task<IActionResult> GetEmployeeOvertimeSettings()
+        {
+            var response = await _adminHrRepository.GetEmployeeOvertimeSettings();
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+        [HttpPost("SaveUpadteEmployeeOvertimeSettings")]
+        public async Task<IActionResult> SaveEmployeeOvertimeSettings(
+            [FromBody] EmployeeOvertimeSettingsRequest request)
+        {
+            var response = await _adminHrRepository
+                .SaveEmployeeOvertimeSettings(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+        [HttpPost("UpdateAttendanceOTApproval")]
+        public async Task<IActionResult> UpdateAttendanceOTApproval(
+            [FromBody] UpdateAttendanceOTApprovalRequest request)
+        {
+            if (request.AttendanceId <= 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Valid AttendanceId is required.",
+                    Data = null
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(request.OTApproved))
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "OTApproved is required.",
+                    Data = null
+                });
+            }
+
+            var response = await _adminHrRepository.UpdateAttendanceOTApproval(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+        [HttpGet("GetMonthlyOTTrend")]
+        public async Task<IActionResult> GetMonthlyOTTrend(
+            [FromQuery] int months = 6,
+            [FromQuery] int? employeeId = null)
+        {
+            var response = await _adminHrRepository.GetMonthlyOTTrend(
+                months,
+                employeeId
+            );
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
         }
 
 

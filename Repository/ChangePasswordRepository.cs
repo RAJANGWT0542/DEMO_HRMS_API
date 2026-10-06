@@ -12,13 +12,16 @@ namespace HRManagement.API.Repository
     {
         private readonly DapperContext _context;
         private readonly IOtpService _otpService;
+        private readonly IRedisService _redis;
 
         public ChangePasswordRepository(
             DapperContext context,
-            IOtpService otpService)
+            IOtpService otpService,
+            IRedisService redis)
         {
             _context = context;
             _otpService = otpService;
+            _redis = redis;
         }
 
 
@@ -177,6 +180,13 @@ namespace HRManagement.API.Repository
                 };
             }
 
+            // Save OTP verification proof in Redis (valid for 10 minutes)
+            if (!string.IsNullOrWhiteSpace(request.UserName))
+            {
+                var redisKey = $"password_reset_verified:{request.UserName.Trim().ToLower()}";
+                await _redis.SetAsync(redisKey, "true", TimeSpan.FromMinutes(10));
+            }
+
 
             return new ApiResponse<dynamic>
             {
@@ -198,6 +208,30 @@ namespace HRManagement.API.Repository
         public async Task<ApiResponse<dynamic>> ChangePasswordAfterOtpAsync(
             ChangePasswordAfterOtpRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.UserName))
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "UserName is required.",
+                    Data = null
+                };
+            }
+
+            // Verify if OTP was verified for this UserName via Redis
+            var redisKey = $"password_reset_verified:{request.UserName.Trim().ToLower()}";
+            var isVerified = await _redis.GetAsync<string>(redisKey);
+
+            if (string.IsNullOrWhiteSpace(isVerified) || isVerified != "true")
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "OTP verification is required before changing password.",
+                    Data = null
+                };
+            }
+
             using var connection = _context.CreateConnection();
 
 
@@ -237,11 +271,18 @@ namespace HRManagement.API.Repository
                 };
             }
 
+            int status = Convert.ToInt32(response.Status);
+
+            if (status == 1)
+            {
+                // Remove verification key so it cannot be reused
+                await _redis.RemoveAsync(redisKey);
+            }
+
 
             return new ApiResponse<dynamic>
             {
-                Status =
-                    Convert.ToInt32(response.Status),
+                Status = status,
 
                 Message =
                     Convert.ToString(response.Message),

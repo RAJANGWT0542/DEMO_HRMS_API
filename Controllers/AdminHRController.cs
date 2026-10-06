@@ -1627,5 +1627,175 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpPost("save/update-advance-request")]
+        public async Task<IActionResult> SaveEmployeeAdvanceRequest(
+            [FromBody] EmployeeAdvanceRequestModel model)
+        {
+            try
+            {
+                if (model == null)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid request."
+                    });
+                }
+
+                if (model.EmployeeId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "EmployeeId is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(model.AdvanceType))
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "AdvanceType is required."
+                    });
+                }
+
+                if (model.RequestedAmount <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Requested amount must be greater than zero."
+                    });
+                }
+
+                if (model.NumberOfInstallments <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Number of installments must be greater than zero."
+                    });
+                }
+
+                var result =
+                    await _adminHrRepository.SaveEmployeeAdvanceRequest(model);
+
+                if (result == null)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Unable to save advance request."
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
+        }
+
+
+        [HttpGet("get-advance-requests")]
+        public async Task<IActionResult> GetEmployeeAdvanceRequests(
+            [FromQuery] int? employeeId = null,
+            [FromQuery] int? departmentId = null,
+            [FromQuery] string? status = null,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null)
+        {
+            try
+            {
+                var result =
+                    await _adminHrRepository.GetEmployeeAdvanceRequests(
+                        employeeId,
+                        departmentId,
+                        status,
+                        fromDate,
+                        toDate
+                    );
+
+                return Ok(new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Advance requests retrieved successfully.",
+                    Data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("update-advance-status")]
+        public async Task<IActionResult> UpdateEmployeeAdvanceStatus(
+            [FromBody] EmployeeAdvanceStatusModel model)
+        {
+            try
+            {
+                if (model == null)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid request."
+                    });
+                }
+
+                if (model.AdvanceRequestId <= 0)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "AdvanceRequestId is required."
+                    });
+                }
+
+                if (string.IsNullOrWhiteSpace(model.Status))
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Status is required."
+                    });
+                }
+
+                var result =
+                    await _adminHrRepository.UpdateEmployeeAdvanceStatus(model);
+
+                if (result == null)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Unable to update advance status."
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message
+                });
+            }
+        }
+
+
     }
 }

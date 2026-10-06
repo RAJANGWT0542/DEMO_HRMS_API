@@ -39,8 +39,14 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> SaveEmployeeOvertimeSettings(EmployeeOvertimeSettingsRequest request);
         Task<ApiResponse<dynamic>> UpdateAttendanceOTApproval(UpdateAttendanceOTApprovalRequest request);
         Task<ApiResponse<dynamic>> GetMonthlyOTTrend(int months = 6, int? employeeId = null);
+        Task<dynamic> SaveEmployeeAdvanceRequest(EmployeeAdvanceRequestModel model);
+        Task<IEnumerable<dynamic>> GetEmployeeAdvanceRequests(
+            int? employeeId,
+            int? departmentId,
+            string? status,
+            DateTime? fromDate,
+            DateTime? toDate);
 
-
-
+        Task<dynamic> UpdateEmployeeAdvanceStatus(EmployeeAdvanceStatusModel model);
     }
 }

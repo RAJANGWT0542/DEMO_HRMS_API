@@ -79,5 +79,6 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> GetEmployee60Async(
             GetEmployee60Request request
         );
+
     }
 }

@@ -1128,6 +1128,125 @@ namespace HRManagement.API.Repository
 
 
 
+        public async Task<dynamic> SaveEmployeeAdvanceRequest(EmployeeAdvanceRequestModel model)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add("@AdvanceRequestId", model.AdvanceRequestId);
+                parameters.Add("@EmployeeId", model.EmployeeId);
+                parameters.Add("@AdvanceType", model.AdvanceType);
+                parameters.Add("@RequestDate", model.RequestDate);
+                parameters.Add("@RequiredByDate", model.RequiredByDate);
+                parameters.Add("@RequestedAmount", model.RequestedAmount);
+                parameters.Add("@MaximumEligibleAmount", model.MaximumEligibleAmount);
+                parameters.Add("@NumberOfInstallments", model.NumberOfInstallments);
+                parameters.Add("@RepaymentMethod", model.RepaymentMethod);
+                parameters.Add("@DeductionStartMonth", model.DeductionStartMonth);
+                parameters.Add("@Reason", model.Reason);
+                parameters.Add("@PurposeCategory", model.PurposeCategory);
+                parameters.Add("@Remarks", model.Remarks);
+                parameters.Add("@CreatedBy", model.CreatedBy);
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SP_SaveEmployeeAdvanceRequest",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(
+                    "Error while saving employee advance request.",
+                    ex
+                );
+            }
+        }
+
+
+        public async Task<IEnumerable<dynamic>> GetEmployeeAdvanceRequests(
+        int? employeeId,
+int? departmentId,
+        string? status,
+        DateTime? fromDate,
+        DateTime? toDate)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add("@EmployeeId", employeeId);
+                parameters.Add("@DepartmentId", departmentId);
+                parameters.Add("@Status", status);
+                parameters.Add("@FromDate", fromDate);
+                parameters.Add("@ToDate", toDate);
+
+                var result = await connection.QueryAsync<dynamic>(
+                    "SP_GetEmployeeAdvanceRequests",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(
+                    "Error while getting employee advance requests.",
+                    ex
+                );
+            }
+        }
+
+
+        public async Task<dynamic> UpdateEmployeeAdvanceStatus(
+            EmployeeAdvanceStatusModel model)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+                var parameters = new DynamicParameters();
+                parameters.Add(
+                    "@AdvanceRequestId",
+                    model.AdvanceRequestId
+                );
+
+                parameters.Add(
+                    "@Status",
+                    model.Status
+                );
+
+                parameters.Add(
+                    "@ModifiedBy",
+                    model.ModifiedBy
+                );
+
+                parameters.Add(
+                    "@Remarks",
+                    model.Remarks
+                );
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SP_UpdateEmployeeAdvanceStatus",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return result;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+
+
+
+
+
 
 
 

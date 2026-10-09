@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using HRManagement.API.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 // Listen on all network interfaces
@@ -173,6 +174,7 @@ builder.Services.AddScoped<IDutyRosterRepository, DutyRosterRepository>();
 builder.Services.AddScoped<ICandidateInterviewRepository, CandidateInterviewRepository>();
 builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 builder.Services.AddScoped<IEmployee360Repository, Employee360Repository>();
+builder.Services.AddScoped<IEmployeeAdvanceRepository, EmployeeAdvanceRepository>();
 var app = builder.Build();
 
 app.UseCors(policy =>

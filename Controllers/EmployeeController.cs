@@ -36,9 +36,12 @@ namespace HRManagement.API.Controllers
         }
 
         [HttpPost("GetEmployeeAttendanceDetails")]
-        public async Task<IActionResult> GetEmployeeAttendanceDetails(EmployeeDetailsRequest request)
+        public async Task<IActionResult> GetEmployeeAttendanceDetails(
+             [FromBody] EmployeeDetailsRequest request)
         {
-            var response = await _employeeRepository.GetEmployeeAttendanceDetails(request);
+            var response = await _employeeRepository
+                .GetEmployeeAttendanceDetails(request);
+
             return Ok(response);
         }
 

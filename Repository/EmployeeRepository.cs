@@ -108,6 +108,8 @@ namespace HRManagement.API.Repository
 
             parameter.Add("@EmployeeId", request.EmployeeId);
             parameter.Add("@EmployeeCode", request.EmployeeCode);
+            parameter.Add("@Month", request.Month);
+            parameter.Add("@Year", request.Year);
 
             using var multi = await connection.QueryMultipleAsync(
                 "SP_GetEmployeeAttendanceDetailsApp",

@@ -13,6 +13,7 @@ using HRManagement.API.Models.Leave;
 using HRManagement.API.Models.Request;
 using HRManagement.API.Models.Requests;
 using System.Data;
+using System.Globalization;
 
 namespace HRManagement.API.Repository
 {
@@ -1518,7 +1519,7 @@ namespace HRManagement.API.Repository
                 .Replace(
                     "{{NetSalaryInWords}}",
                     NumberToWords(
-                        Convert.ToDecimal(salary.NetSalary)
+                        ParseDecimal((object?)salary.NetSalary)
                     )
                 );
 
@@ -1657,55 +1658,57 @@ namespace HRManagement.API.Repository
             string compWeb = Convert.ToString(emp?.CompWebsite) ?? "www.saginfotech.com";
             string companyContact = $"Phone : {compPhone} &nbsp;&nbsp; e-Mail : {compEmail}<br />Web-Site : {compWeb}";
 
-            int salaryYear = Convert.ToInt32(salary.SalaryYear);
-            int salaryMonth = Convert.ToInt32(salary.SalaryMonth);
+            int salaryYear = ParseInt((object?)salary.SalaryYear, request.SalaryYear);
+            int salaryMonth = ParseInt((object?)salary.SalaryMonth, request.SalaryMonth);
+            if (salaryYear < 2000) salaryYear = request.SalaryYear;
+            if (salaryMonth < 1 || salaryMonth > 12) salaryMonth = request.SalaryMonth;
             int monthDays = DateTime.DaysInMonth(salaryYear, salaryMonth);
 
-            string salaryMonthName = Convert.ToString(salary.SalaryMonthName)?.Trim() ?? "";
+            string salaryMonthName = Convert.ToString((object?)salary.SalaryMonthName)?.Trim() ?? "";
             if (string.IsNullOrWhiteSpace(salaryMonthName) && salaryMonth >= 1 && salaryMonth <= 12)
             {
                 salaryMonthName = new DateTime(salaryYear, salaryMonth, 1).ToString("MMMM");
             }
-            string salaryPeriod = Convert.ToString(salary.SalaryPeriod)?.Trim() ?? $"{salaryMonthName} {salaryYear}".Trim();
+            string salaryPeriod = Convert.ToString((object?)salary.SalaryPeriod)?.Trim() ?? $"{salaryMonthName} {salaryYear}".Trim();
 
-            decimal payableDays = 0;
-            decimal.TryParse(Convert.ToString(salary.PayableDays), out payableDays);
+            decimal payableDays = ParseDecimal((object?)salary.PayableDays);
             if (payableDays <= 0) payableDays = monthDays;
 
-            decimal unpaidLeaveDays = 0;
-            decimal.TryParse(Convert.ToString(salary.UnpaidLeaveDays), out unpaidLeaveDays);
+            decimal unpaidLeaveDays = ParseDecimal((object?)salary.UnpaidLeaveDays);
             int weeklyOff = 0;
 
             // Earnings and Deductions Rows
             var earningsList = new List<(string Name, decimal Amount)>();
             void AddEarning(string name, object? val)
             {
-                if (decimal.TryParse(Convert.ToString(val), out decimal amt) && amt > 0)
+                decimal amt = ParseDecimal(val);
+                if (amt > 0)
                     earningsList.Add((name, amt));
             }
 
-            AddEarning("BASIC SALARY", salary.BasicSalary);
-            AddEarning("HRA", salary.HRA);
-            AddEarning("DA", salary.DA);
-            AddEarning("TRANSPORT ALLOWANCE", salary.TA);
-            AddEarning("CONVEYANCE ALLOWANCE", salary.ConveyanceAllowance);
-            AddEarning("MEDICAL ALLOWANCE", salary.MedicalAllowance);
-            AddEarning("SPECIAL ALLOWANCE", salary.SpecialAllowance);
-            AddEarning("VARIOUS ALLOWANCE", salary.OtherAllowance);
-            AddEarning("OVERTIME", salary.OvertimeAmount);
+            AddEarning("BASIC SALARY", (object?)salary.BasicSalary);
+            AddEarning("HRA", (object?)salary.HRA);
+            AddEarning("DA", (object?)salary.DA);
+            AddEarning("TRANSPORT ALLOWANCE", (object?)salary.TA);
+            AddEarning("CONVEYANCE ALLOWANCE", (object?)salary.ConveyanceAllowance);
+            AddEarning("MEDICAL ALLOWANCE", (object?)salary.MedicalAllowance);
+            AddEarning("SPECIAL ALLOWANCE", (object?)salary.SpecialAllowance);
+            AddEarning("VARIOUS ALLOWANCE", (object?)salary.OtherAllowance);
+            AddEarning("OVERTIME", (object?)salary.OvertimeAmount);
 
             var deductionsList = new List<(string Name, decimal Amount)>();
             void AddDeduction(string name, object? val)
             {
-                if (decimal.TryParse(Convert.ToString(val), out decimal amt) && amt > 0)
+                decimal amt = ParseDecimal(val);
+                if (amt > 0)
                     deductionsList.Add((name, amt));
             }
 
-            AddDeduction("PF", salary.PFEmployee);
-            AddDeduction("ESIC", salary.ESICEmployee);
-            AddDeduction("PROFESSIONAL TAX", salary.ProfessionalTax);
-            AddDeduction("TDS", salary.TDS);
-            AddDeduction("OTHER DEDUCTION", salary.OtherDeduction);
+            AddDeduction("PF", (object?)salary.PFEmployee);
+            AddDeduction("ESIC", (object?)salary.ESICEmployee);
+            AddDeduction("PROFESSIONAL TAX", (object?)salary.ProfessionalTax);
+            AddDeduction("TDS", (object?)salary.TDS);
+            AddDeduction("OTHER DEDUCTION", (object?)salary.OtherDeduction);
 
             int maxRowCount = Math.Max(earningsList.Count, deductionsList.Count);
 
@@ -1723,29 +1726,23 @@ namespace HRManagement.API.Repository
                 rowsSb.AppendLine("        </tr>");
             }
 
-            decimal grossEarnings = 0;
-            decimal.TryParse(Convert.ToString(salary.GrossSalary), out grossEarnings);
-            decimal overtime = 0;
-            decimal.TryParse(Convert.ToString(salary.OvertimeAmount), out overtime);
+            decimal grossEarnings = ParseDecimal((object?)salary.GrossSalary);
+            decimal overtime = ParseDecimal((object?)salary.OvertimeAmount);
             decimal totalEarnings = grossEarnings + overtime;
 
-            decimal totalDeductions = 0;
-            decimal.TryParse(Convert.ToString(salary.TotalDeduction), out totalDeductions);
+            decimal totalDeductions = ParseDecimal((object?)salary.TotalDeduction);
 
-            decimal netSalary = 0;
-            decimal.TryParse(Convert.ToString(salary.NetSalary), out netSalary);
+            decimal netSalary = ParseDecimal((object?)salary.NetSalary);
 
-            decimal pfAmount = 0;
-            decimal.TryParse(Convert.ToString(salary.PFEmployee), out pfAmount);
-            decimal esicAmount = 0;
-            decimal.TryParse(Convert.ToString(salary.ESICEmployee), out esicAmount);
+            decimal pfAmount = ParseDecimal((object?)salary.PFEmployee);
+            decimal esicAmount = ParseDecimal((object?)salary.ESICEmployee);
 
             decimal totalCTC = totalEarnings + pfAmount + esicAmount;
 
-            string employeeCode = Convert.ToString(emp?.EmployeeCode ?? salary.EmployeeCode) ?? "";
-            string employeeName = Convert.ToString(emp?.EmployeeName ?? salary.EmployeeName) ?? "";
+            string employeeCode = Convert.ToString((object?)emp?.EmployeeCode ?? (object?)salary.EmployeeCode) ?? "";
+            string employeeName = Convert.ToString((object?)emp?.EmployeeName ?? (object?)salary.EmployeeName) ?? "";
 
-            string category = Convert.ToString(emp?.EmployeeType) ?? "UNIVERSAL";
+            string category = Convert.ToString((object?)emp?.EmployeeType) ?? "UNIVERSAL";
             if (string.Equals(category, "Prmanent", StringComparison.OrdinalIgnoreCase))
                 category = "Permanent";
 
@@ -1769,24 +1766,24 @@ namespace HRManagement.API.Repository
 
                 .Replace("{{EmployeeName}}", employeeName)
                 .Replace("{{EmployeeCode}}", employeeCode)
-                .Replace("{{FatherName}}", Convert.ToString(emp?.FatherName) ?? "")
-                .Replace("{{DOJ}}", FormatDate(emp?.JoiningDate))
-                .Replace("{{PAN}}", Convert.ToString(emp?.PANNo) ?? "")
-                .Replace("{{BankAccountNo}}", Convert.ToString(emp?.AccountNumber) ?? "")
-                .Replace("{{ESIAcNo}}", string.IsNullOrWhiteSpace(Convert.ToString(emp?.ESICNo)) ? "N.A." : Convert.ToString(emp?.ESICNo))
-                .Replace("{{BranchName}}", Convert.ToString(emp?.BranchName ?? salary.BranchName) ?? "")
-                .Replace("{{DepartmentName}}", Convert.ToString(emp?.DepartmentName) ?? "")
-                .Replace("{{DesignationName}}", Convert.ToString(emp?.DesignationName) ?? "")
+                .Replace("{{FatherName}}", Convert.ToString((object?)emp?.FatherName) ?? "")
+                .Replace("{{DOJ}}", FormatDate((object?)emp?.JoiningDate))
+                .Replace("{{PAN}}", Convert.ToString((object?)emp?.PANNo) ?? "")
+                .Replace("{{BankAccountNo}}", Convert.ToString((object?)emp?.AccountNumber) ?? "")
+                .Replace("{{ESIAcNo}}", string.IsNullOrWhiteSpace(Convert.ToString((object?)emp?.ESICNo)) ? "N.A." : Convert.ToString((object?)emp?.ESICNo))
+                .Replace("{{BranchName}}", Convert.ToString((object?)emp?.BranchName ?? (object?)salary.BranchName) ?? "")
+                .Replace("{{DepartmentName}}", Convert.ToString((object?)emp?.DepartmentName) ?? "")
+                .Replace("{{DesignationName}}", Convert.ToString((object?)emp?.DesignationName) ?? "")
                 .Replace("{{Category}}", category)
                 .Replace("{{Scale}}", "A")
-                .Replace("{{BankName}}", Convert.ToString(emp?.BankName) ?? "")
-                .Replace("{{PayMode}}", !string.IsNullOrWhiteSpace(Convert.ToString(emp?.AccountNumber)) && !Convert.ToString(emp?.AccountNumber)!.Equals("Not Provided", StringComparison.OrdinalIgnoreCase) ? "TRANSFER" : "TRANSFER")
-                .Replace("{{Gender}}", Convert.ToString(emp?.Gender)?.ToUpper() ?? "")
-                .Replace("{{PermanentAddress}}", Convert.ToString(emp?.PermanentAddress) ?? "")
-                .Replace("{{ShiftName}}", Convert.ToString(emp?.ShiftName) ?? "")
-                .Replace("{{WorkLocation}}", Convert.ToString(emp?.BranchName ?? emp?.CompCity) ?? "")
-                .Replace("{{UAN}}", Convert.ToString(emp?.UANNo) ?? "")
-                .Replace("{{AadharNo}}", Convert.ToString(emp?.AadhaarNo) ?? "")
+                .Replace("{{BankName}}", Convert.ToString((object?)emp?.BankName) ?? "")
+                .Replace("{{PayMode}}", !string.IsNullOrWhiteSpace(Convert.ToString((object?)emp?.AccountNumber)) && !Convert.ToString((object?)emp?.AccountNumber)!.Equals("Not Provided", StringComparison.OrdinalIgnoreCase) ? "TRANSFER" : "TRANSFER")
+                .Replace("{{Gender}}", Convert.ToString((object?)emp?.Gender)?.ToUpper() ?? "")
+                .Replace("{{PermanentAddress}}", Convert.ToString((object?)emp?.PermanentAddress) ?? "")
+                .Replace("{{ShiftName}}", Convert.ToString((object?)emp?.ShiftName) ?? "")
+                .Replace("{{WorkLocation}}", Convert.ToString((object?)emp?.BranchName ?? (object?)emp?.CompCity) ?? "")
+                .Replace("{{UAN}}", Convert.ToString((object?)emp?.UANNo) ?? "")
+                .Replace("{{AadharNo}}", Convert.ToString((object?)emp?.AadhaarNo) ?? "")
 
                 .Replace("{{MonthDays}}", monthDays.ToString())
                 .Replace("{{TotalPaidDays}}", payableDays.ToString("0.##"))
@@ -1813,24 +1810,88 @@ namespace HRManagement.API.Repository
             return html;
         }
 
-        private string FormatAmount(object? amount)
+        private static decimal ParseDecimal(object? value)
         {
-            if (amount == null)
-                return "0.00";
+            if (value == null || value == DBNull.Value)
+                return 0m;
 
-            if (decimal.TryParse(Convert.ToString(amount), out decimal value))
-                return value.ToString("N2");
+            if (value is decimal d)
+                return d;
 
-            return "0.00";
+            if (value is int i)
+                return i;
+
+            if (value is long l)
+                return l;
+
+            if (value is double dbl)
+                return (decimal)dbl;
+
+            if (value is float f)
+                return (decimal)f;
+
+            string? str = Convert.ToString(value)?.Trim();
+            if (string.IsNullOrEmpty(str))
+                return 0m;
+
+            if (decimal.TryParse(str, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal parsed))
+                return parsed;
+
+            if (decimal.TryParse(str, out parsed))
+                return parsed;
+
+            return 0m;
         }
 
-        private string FormatDate(object? date)
+        private static int ParseInt(object? value, int defaultValue = 0)
         {
-            if (date == null)
+            if (value == null || value == DBNull.Value)
+                return defaultValue;
+
+            if (value is int i)
+                return i;
+
+            if (value is long l)
+                return (int)l;
+
+            if (value is decimal d)
+                return (int)d;
+
+            if (value is double dbl)
+                return (int)dbl;
+
+            string? str = Convert.ToString(value)?.Trim();
+            if (string.IsNullOrEmpty(str))
+                return defaultValue;
+
+            if (int.TryParse(str, out int parsed))
+                return parsed;
+
+            return defaultValue;
+        }
+
+        private static string FormatAmount(object? amount)
+        {
+            return ParseDecimal(amount).ToString("N2");
+        }
+
+        private static string FormatDate(object? date)
+        {
+            if (date == null || date == DBNull.Value)
                 return "";
 
-            if (DateTime.TryParse(Convert.ToString(date), out DateTime dateValue))
-                return dateValue.ToString("dd-MM-yyyy");
+            if (date is DateTime dt)
+                return dt.ToString("dd-MM-yyyy");
+
+            string? dateStr = Convert.ToString(date)?.Trim();
+            if (string.IsNullOrWhiteSpace(dateStr))
+                return "";
+
+            if (DateTime.TryParse(dateStr, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                return parsedDate.ToString("dd-MM-yyyy");
+
+            if (DateTime.TryParse(dateStr, out parsedDate))
+                return parsedDate.ToString("dd-MM-yyyy");
 
             return "";
         }
@@ -3343,13 +3404,36 @@ namespace HRManagement.API.Repository
             return result;
         }
 
+        public async Task<object> GetEmployeeLeaveRequestsAsync(
+            EmployeeLeaveRequest request)
+        {
+            using var connection = _context.CreateConnection();
 
+            var parameters = new DynamicParameters();
 
+            parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+            parameters.Add("@CompanyId", request.CompanyId, DbType.Int32);
+            parameters.Add("@BranchId", request.BranchId, DbType.Int32);
+            parameters.Add("@FromDate", request.FromDate, DbType.Date);
+            parameters.Add("@ToDate", request.ToDate, DbType.Date);
 
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeLeaveRequests",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
 
+            var status = await multi.ReadFirstOrDefaultAsync<dynamic>();
 
+            var data = (await multi.ReadAsync()).ToList();
 
-
+            return new
+            {
+                Status = status?.Status,
+                Message = status?.Message,
+                Data = data
+            };
+        }
 
     }
 }

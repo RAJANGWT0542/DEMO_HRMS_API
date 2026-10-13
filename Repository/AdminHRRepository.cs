@@ -6,6 +6,7 @@ using HRManagement.API.Models;
 using HRManagement.API.Models.AdminHR;
 using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
+using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
 using HRManagement.API.Models.OTP;
 using Microsoft.Data.SqlClient;
@@ -1243,6 +1244,36 @@ int? departmentId,
         }
 
 
+        public async Task<object> GetEmployeeLeaveRequestsAsync(
+            EmployeeLeaveRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+            parameters.Add("@CompanyId", request.CompanyId, DbType.Int32);
+            parameters.Add("@BranchId", request.BranchId, DbType.Int32);
+            parameters.Add("@FromDate", request.FromDate, DbType.Date);
+            parameters.Add("@ToDate", request.ToDate, DbType.Date);
+
+            using var multi = await connection.QueryMultipleAsync(
+                "dbo.SP_GetEmployeeLeaveRequests",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var status = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+            var data = (await multi.ReadAsync()).ToList();
+
+            return new
+            {
+                Status = status?.Status,
+                Message = status?.Message,
+                Data = data
+            };
+        }
 
 
 
@@ -1253,5 +1284,14 @@ int? departmentId,
 
 
 
+
+
+
+
+
+    }
+
+    internal class EmployeeLeaveRequestResponse
+    {
     }
 }

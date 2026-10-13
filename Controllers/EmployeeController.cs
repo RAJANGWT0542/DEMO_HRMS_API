@@ -5,6 +5,7 @@ using HRManagement.API.Models.Attendance;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Employee;
 using HRManagement.API.Models.Leave;
+using log4net.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -754,6 +755,16 @@ namespace HRManagement.API.Controllers
                     message = "An error occurred while fetching employee advance eligibility."
                 });
             }
+        }
+
+
+
+        [HttpPost("GetEmployeeLeaveRequests")]
+        public async Task<IActionResult> GetEmployeeLeaveRequests(
+            [FromBody] EmployeeLeaveRequest request)
+        {
+            var result = await _employeeRepository.GetEmployeeLeaveRequestsAsync(request);
+            return Ok(result);
         }
 
 

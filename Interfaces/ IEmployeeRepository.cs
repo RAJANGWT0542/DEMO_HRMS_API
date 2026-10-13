@@ -84,5 +84,9 @@ namespace HRManagement.API.Interfaces
         Task<EmployeeAdvanceEligibilityModel?>
             GetEmployeeAdvanceEligibilityAsync(int employeeId);
 
+        Task<object> GetEmployeeLeaveRequestsAsync(EmployeeLeaveRequest request);
+
+
+
     }
 }

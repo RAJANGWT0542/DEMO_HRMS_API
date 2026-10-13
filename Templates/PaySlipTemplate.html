@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pay Slip - {{SalaryMonthName}} {{SalaryYear}} — {{CompanyName}}</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #e8eaed;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    color: #000;
+  }
+
+  /* ---------- Action Buttons ---------- */
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-primary { background: #042e41; color: #fff; }
+  .btn-primary:hover { background: #0a4a63; }
+
+  .btn-outline {
+    background: #fff;
+    color: #042e41;
+    border: 1px solid #d1d5db;
+  }
+  .btn-outline:hover { background: #f3f4f6; }
+
+  /* ---------- Slip ---------- */
+  .slip {
+    width: 780px;
+    max-width: 100%;
+    background: #fff;
+    padding: 24px 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  /* ---------- Header ---------- */
+  .company-header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .company-header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #000;
+  }
+
+  .company-header .address {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 3px;
+    color: #000;
+    line-height: 1.35;
+  }
+
+  .company-header .contact {
+    font-size: 11px;
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .slip-title {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 10px 0 12px;
+    text-decoration: underline;
+  }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .info-table td {
+    font-size: 11px;
+    padding: 2.5px 2px;
+    vertical-align: top;
+    border: none;
+    line-height: 1.4;
+  }
+
+  .info-table .label {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .info-table .colon {
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .info-table .value {
+    text-align: left;
+    word-break: break-word;
+  }
+
+  /* ---------- Detail Table (bordered) ---------- */
+  .detail-table {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #000;
+    table-layout: fixed;
+  }
+
+  .detail-table th,
+  .detail-table td {
+    font-size: 11px;
+    padding: 5px 8px;
+    vertical-align: middle;
+    box-sizing: border-box;
+    border-right: 1px solid #000;
+    border-bottom: 1px solid #000;
+  }
+
+  .detail-table th:last-child,
+  .detail-table td:last-child {
+    border-right: none;
+  }
+
+  .detail-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .detail-table th {
+    background: #f2f2f2;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .detail-table .right {
+    text-align: right;
+  }
+
+  .detail-table .bold {
+    font-weight: 700;
+  }
+
+  .detail-table tbody tr {
+    height: 24px;
+  }
+
+  /* ---------- Net Pay Row ---------- */
+  .netpay-table {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #000;
+    table-layout: fixed;
+  }
+
+  .netpay-table td {
+    font-size: 11px;
+    padding: 6px 8px;
+    border: none;
+    vertical-align: middle;
+    box-sizing: border-box;
+  }
+
+  .netpay-table .label {
+    width: 85px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .netpay-table .colon {
+    width: 15px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .netpay-table .value {
+    font-weight: 700;
+    color: #b91c1c;
+  }
+
+  /* ---------- Footer Note ---------- */
+  .footer-note {
+    margin-top: 14px;
+    font-size: 9px;
+    text-align: center;
+    color: #555;
+    font-style: italic;
+  }
+
+  /* ---------- Print ---------- */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .actions { display: none !important; }
+    .slip { box-shadow: none; width: 100%; padding: 0 1px; box-sizing: border-box; }
+  }
+
+  @media (max-width: 640px) {
+    .info-table td { font-size: 10px; }
+    .detail-table td, .detail-table th { font-size: 10px; padding: 3px 5px; }
+  }
+</style>
+</head>
+
+<body>
+
+  <!-- Buttons -->
+  <div class="actions">
+    <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
+    <button class="btn btn-outline" onclick="window.print()">🨨 Print</button>
+  </div>
+
+  <!-- Slip -->
+  <div class="slip" id="payslip">
+
+    <!-- ============ COMPANY HEADER ============ -->
+    <div class="company-header">
+      <h1>{{CompanyName}}</h1>
+      <div class="address">
+        {{CompanyAddress}}
+      </div>
+      <div class="contact">
+        {{CompanyContact}}
+      </div>
+    </div>
+
+    <div class="slip-title">PAY SLIP - {{SalaryMonthName}} {{SalaryYear}}</div>
+
+    <!-- ============ EMPLOYEE INFO ============ -->
+    <table class="info-table">
+      <colgroup>
+        <col style="width: 18%;" />
+        <col style="width: 2%;" />
+        <col style="width: 30%;" />
+        <col style="width: 18%;" />
+        <col style="width: 2%;" />
+        <col style="width: 30%;" />
+      </colgroup>
+      <tr>
+        <td class="label">Employee Name</td><td class="colon">:</td><td class="value">{{EmployeeName}}</td>
+        <td class="label">Code</td><td class="colon">:</td><td class="value">{{EmployeeCode}}</td>
+      </tr>
+      <tr>
+        <td class="label">Father's Name</td><td class="colon">:</td><td class="value">{{FatherName}}</td>
+        <td class="label">DOJ</td><td class="colon">:</td><td class="value">{{DOJ}}</td>
+      </tr>
+      <tr>
+        <td class="label">PAN</td><td class="colon">:</td><td class="value">{{PAN}}</td>
+        <td class="label">Bank A/c No.</td><td class="colon">:</td><td class="value">{{BankAccountNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">ESI A/c No</td><td class="colon">:</td><td class="value">{{ESIAcNo}}</td>
+        <td class="label">Branch</td><td class="colon">:</td><td class="value">{{BranchName}}</td>
+      </tr>
+      <tr>
+        <td class="label">Department</td><td class="colon">:</td><td class="value">{{DepartmentName}}</td>
+        <td class="label">Designation</td><td class="colon">:</td><td class="value">{{DesignationName}}</td>
+      </tr>
+      <tr>
+        <td class="label">Category</td><td class="colon">:</td><td class="value">{{Category}}</td>
+        <td class="label">Scale</td><td class="colon">:</td><td class="value">{{Scale}}</td>
+      </tr>
+      <tr>
+        <td class="label">Bank Name</td><td class="colon">:</td><td class="value">{{BankName}}</td>
+        <td class="label">Pay Mode</td><td class="colon">:</td><td class="value">{{PayMode}}</td>
+      </tr>
+      <tr>
+        <td class="label">Gender</td><td class="colon">:</td><td class="value">{{Gender}}</td>
+        <td class="label">Address (Perm.)</td><td class="colon">:</td><td class="value">{{PermanentAddress}}</td>
+      </tr>
+      <tr>
+        <td class="label">Shift</td><td class="colon">:</td><td class="value">{{ShiftName}}</td>
+        <td class="label">Work Location</td><td class="colon">:</td><td class="value">{{WorkLocation}}</td>
+      </tr>
+      <tr>
+        <td class="label">UAN</td><td class="colon">:</td><td class="value">{{UAN}}</td>
+        <td class="label">Aadhar No.</td><td class="colon">:</td><td class="value">{{AadharNo}}</td>
+      </tr>
+    </table>
+
+    <!-- ============ ATTENDANCE ============ -->
+    <table class="info-table" style="margin-top:6px;">
+      <colgroup>
+        <col style="width: 18%;" />
+        <col style="width: 2%;" />
+        <col style="width: 30%;" />
+        <col style="width: 18%;" />
+        <col style="width: 2%;" />
+        <col style="width: 30%;" />
+      </colgroup>
+      <tr>
+        <td class="label">Month Days</td><td class="colon">:</td><td class="value">{{MonthDays}}</td>
+        <td class="label">Total Paid Days</td><td class="colon">:</td><td class="value">{{TotalPaidDays}}</td>
+      </tr>
+      <tr>
+        <td class="label">Weekly-Off</td><td class="colon">:</td><td class="value">{{WeeklyOff}}</td>
+        <td class="label">Max Payable Days</td><td class="colon">:</td><td class="value">{{MaxPayableDays}}</td>
+      </tr>
+      <tr>
+        <td class="label">LWP</td><td class="colon">:</td><td class="value">{{LWP}}</td>
+        <td class="label">Net Paid Days</td><td class="colon">:</td><td class="value">{{NetPaidDays}}</td>
+      </tr>
+    </table>
+
+    <!-- ============ EARNINGS / DEDUCTIONS ============ -->
+    <table class="detail-table">
+      <colgroup>
+        <col style="width: 38%;" />
+        <col style="width: 12%;" />
+        <col style="width: 38%;" />
+        <col style="width: 12%;" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Earnings</th>
+          <th class="right">Amount Rs.</th>
+          <th>Deductions</th>
+          <th class="right">Amount Rs.</th>
+        </tr>
+      </thead>
+      <tbody>
+{{EarningsDeductionsRows}}
+        <tr class="bold">
+          <td>Total Earnings</td>
+          <td class="right">{{TotalEarnings}}</td>
+          <td>Total Deductions</td>
+          <td class="right">{{TotalDeductions}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ============ NET PAY ============ -->
+    <table class="netpay-table">
+      <tr>
+        <td class="label">Net Pay</td>
+        <td class="colon">:</td>
+        <td class="value">Rs. {{NetPay}}</td>
+      </tr>
+      <tr>
+        <td class="label">In Words</td>
+        <td class="colon">:</td>
+        <td class="value" style="font-weight:400;color:#000;">
+          Rs. {{NetPayInWords}}
+        </td>
+      </tr>
+    </table>
+
+    <div class="footer-note">
+      This is a computer-generated pay slip and does not require a signature.
+    </div>
+
+  </div>
+
+  <script>
+    function downloadPDF() {
+      const el = document.getElementById('payslip');
+      html2pdf().set({
+        margin: [10, 10, 10, 10],
+        filename: 'PaySlip_{{EmployeeCode}}.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css'] }
+      }).from(el).save();
+    }
+  </script>
+
+</body>
+</html>

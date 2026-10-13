@@ -1525,6 +1525,294 @@ namespace HRManagement.API.Repository
             return html;
         }
 
+        public async Task<string?> GenerateEmployeeSalaryMonthWiseSlip(
+        GetEmployeeSalaryMonthWiseRequest request)
+        {
+            if (!request.EmployeeId.HasValue || request.EmployeeId.Value <= 0)
+            {
+                return null;
+            }
+
+            using var connection = _context.CreateConnection();
+
+            var salary = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "S_GetEmployeeSalaryMonthWise",
+                new
+                {
+                    SalaryMonth = request.SalaryMonth,
+                    SalaryYear = request.SalaryYear,
+                    EmployeeId = request.EmployeeId.Value
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            if (salary == null)
+            {
+                return null;
+            }
+
+            var empSql = @"
+                SELECT 
+                    E.EmployeeId,
+                    E.EmployeeCode,
+                    CONCAT(E.FirstName, ' ', ISNULL(E.MiddleName + ' ', ''), E.LastName) AS EmployeeName,
+                    E.JoiningDate,
+                    E.PANNo,
+                    E.AadhaarNo,
+                    E.UANNo,
+                    E.ESICNo,
+                    E.Gender,
+                    E.EmployeeType,
+                    D.DepartmentName,
+                    DG.DesignationName,
+                    B.BranchName,
+                    S.ShiftName,
+                    BK.AccountNumber,
+                    BK.BankName,
+                    EFM.MemberName AS FatherName,
+                    C.CompanyName,
+                    C.AddressLine1 AS CompAddress1,
+                    C.AddressLine2 AS CompAddress2,
+                    C.City AS CompCity,
+                    C.State AS CompState,
+                    C.PinCode AS CompPin,
+                    C.PhoneNo AS CompPhone,
+                    C.Email AS CompEmail,
+                    C.Website AS CompWebsite,
+                    CONCAT(EA.AddressLine1, 
+                           CASE WHEN EA.AddressLine2 IS NOT NULL AND EA.AddressLine2 <> '' THEN ', ' + EA.AddressLine2 ELSE '' END,
+                           CASE WHEN EA.City IS NOT NULL AND EA.City <> '' THEN ', ' + EA.City ELSE '' END,
+                           CASE WHEN EA.State IS NOT NULL AND EA.State <> '' THEN ', ' + EA.State ELSE '' END,
+                           CASE WHEN EA.PinCode IS NOT NULL AND EA.PinCode <> '' THEN ' - ' + EA.PinCode ELSE '' END
+                    ) AS PermanentAddress
+                FROM dbo.Employees E
+                LEFT JOIN dbo.Company C ON C.CompanyId = E.CompanyId
+                LEFT JOIN dbo.Departments D ON D.DepartmentId = E.DepartmentId
+                LEFT JOIN dbo.Designations DG ON DG.DesignationId = E.DesignationId
+                LEFT JOIN dbo.Branches B ON B.BranchId = E.BranchId
+                LEFT JOIN dbo.Shifts S ON S.ShiftId = E.ShiftId
+                LEFT JOIN dbo.EmployeeBankDetailsApp BK ON BK.EmployeeId = E.EmployeeId AND BK.IsActive = 1
+                LEFT JOIN dbo.EmployeeFamilyMembersApp EFM ON EFM.EmployeeId = E.EmployeeId AND EFM.Relationship = 'Father'
+                LEFT JOIN dbo.EmployeeAddressesApp EA ON EA.EmployeeId = E.EmployeeId AND EA.AddressType = 'Permanent'
+                WHERE E.EmployeeId = @EmployeeId;";
+
+            var emp = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                empSql,
+                new { EmployeeId = request.EmployeeId.Value }
+            );
+
+            var templatePath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "Templates",
+                "PaySlipTemplate.html"
+            );
+
+            if (!File.Exists(templatePath))
+            {
+                templatePath = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "Templates",
+                    "PaySlipTemplate.html"
+                );
+            }
+
+            if (!File.Exists(templatePath))
+            {
+                throw new FileNotFoundException(
+                    "Pay slip template not found.",
+                    templatePath
+                );
+            }
+
+            var html = await File.ReadAllTextAsync(templatePath);
+
+            // Company Header
+            string companyName = Convert.ToString(emp?.CompanyName) ?? Convert.ToString(salary.CompanyName) ?? "SAG INFOTECH PVT LTD";
+            if (string.IsNullOrWhiteSpace(companyName)) companyName = "SAG INFOTECH PVT LTD";
+
+            string compAddress1 = Convert.ToString(emp?.CompAddress1) ?? "";
+            string compAddress2 = Convert.ToString(emp?.CompAddress2) ?? "";
+            string compCity = Convert.ToString(emp?.CompCity) ?? "";
+            string compState = Convert.ToString(emp?.CompState) ?? "";
+            string compPin = Convert.ToString(emp?.CompPin) ?? "";
+
+            string companyAddress = "";
+            var addrParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(compAddress1)) addrParts.Add(compAddress1);
+            if (!string.IsNullOrWhiteSpace(compAddress2)) addrParts.Add(compAddress2);
+            var cityPin = string.Join(" - ", new[] { compCity, compPin }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            if (!string.IsNullOrWhiteSpace(cityPin)) addrParts.Add(cityPin);
+            if (addrParts.Count > 0)
+            {
+                companyAddress = string.Join(", ", addrParts);
+                if (!string.IsNullOrWhiteSpace(compState)) companyAddress += "<br />" + compState;
+            }
+            else
+            {
+                companyAddress = "468, BASEMENT, ACHARYA KRIPLANI MARG, BEES DUKAN, JAIPUR-302004<br />HARYANA";
+            }
+
+            string compPhone = Convert.ToString(emp?.CompPhone) ?? "0141-3225005";
+            string compEmail = Convert.ToString(emp?.CompEmail) ?? "info@saginfotech.com";
+            string compWeb = Convert.ToString(emp?.CompWebsite) ?? "www.saginfotech.com";
+            string companyContact = $"Phone : {compPhone} &nbsp;&nbsp; e-Mail : {compEmail}<br />Web-Site : {compWeb}";
+
+            int salaryYear = Convert.ToInt32(salary.SalaryYear);
+            int salaryMonth = Convert.ToInt32(salary.SalaryMonth);
+            int monthDays = DateTime.DaysInMonth(salaryYear, salaryMonth);
+
+            string salaryMonthName = Convert.ToString(salary.SalaryMonthName)?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(salaryMonthName) && salaryMonth >= 1 && salaryMonth <= 12)
+            {
+                salaryMonthName = new DateTime(salaryYear, salaryMonth, 1).ToString("MMMM");
+            }
+            string salaryPeriod = Convert.ToString(salary.SalaryPeriod)?.Trim() ?? $"{salaryMonthName} {salaryYear}".Trim();
+
+            decimal payableDays = 0;
+            decimal.TryParse(Convert.ToString(salary.PayableDays), out payableDays);
+            if (payableDays <= 0) payableDays = monthDays;
+
+            decimal unpaidLeaveDays = 0;
+            decimal.TryParse(Convert.ToString(salary.UnpaidLeaveDays), out unpaidLeaveDays);
+            int weeklyOff = 0;
+
+            // Earnings and Deductions Rows
+            var earningsList = new List<(string Name, decimal Amount)>();
+            void AddEarning(string name, object? val)
+            {
+                if (decimal.TryParse(Convert.ToString(val), out decimal amt) && amt > 0)
+                    earningsList.Add((name, amt));
+            }
+
+            AddEarning("BASIC SALARY", salary.BasicSalary);
+            AddEarning("HRA", salary.HRA);
+            AddEarning("DA", salary.DA);
+            AddEarning("TRANSPORT ALLOWANCE", salary.TA);
+            AddEarning("CONVEYANCE ALLOWANCE", salary.ConveyanceAllowance);
+            AddEarning("MEDICAL ALLOWANCE", salary.MedicalAllowance);
+            AddEarning("SPECIAL ALLOWANCE", salary.SpecialAllowance);
+            AddEarning("VARIOUS ALLOWANCE", salary.OtherAllowance);
+            AddEarning("OVERTIME", salary.OvertimeAmount);
+
+            var deductionsList = new List<(string Name, decimal Amount)>();
+            void AddDeduction(string name, object? val)
+            {
+                if (decimal.TryParse(Convert.ToString(val), out decimal amt) && amt > 0)
+                    deductionsList.Add((name, amt));
+            }
+
+            AddDeduction("PF", salary.PFEmployee);
+            AddDeduction("ESIC", salary.ESICEmployee);
+            AddDeduction("PROFESSIONAL TAX", salary.ProfessionalTax);
+            AddDeduction("TDS", salary.TDS);
+            AddDeduction("OTHER DEDUCTION", salary.OtherDeduction);
+
+            int maxRowCount = Math.Max(earningsList.Count, deductionsList.Count);
+
+            var rowsSb = new System.Text.StringBuilder();
+            for (int i = 0; i < maxRowCount; i++)
+            {
+                var earn = i < earningsList.Count ? earningsList[i] : ((string Name, decimal Amount)?)null;
+                var ded = i < deductionsList.Count ? deductionsList[i] : ((string Name, decimal Amount)?)null;
+
+                rowsSb.AppendLine("        <tr>");
+                rowsSb.AppendLine($"          <td>{(earn.HasValue ? earn.Value.Name : "&nbsp;")}</td>");
+                rowsSb.AppendLine($"          <td class=\"right\">{(earn.HasValue ? earn.Value.Amount.ToString("N2") : "&nbsp;")}</td>");
+                rowsSb.AppendLine($"          <td>{(ded.HasValue ? ded.Value.Name : "&nbsp;")}</td>");
+                rowsSb.AppendLine($"          <td class=\"right\">{(ded.HasValue ? ded.Value.Amount.ToString("N2") : "&nbsp;")}</td>");
+                rowsSb.AppendLine("        </tr>");
+            }
+
+            decimal grossEarnings = 0;
+            decimal.TryParse(Convert.ToString(salary.GrossSalary), out grossEarnings);
+            decimal overtime = 0;
+            decimal.TryParse(Convert.ToString(salary.OvertimeAmount), out overtime);
+            decimal totalEarnings = grossEarnings + overtime;
+
+            decimal totalDeductions = 0;
+            decimal.TryParse(Convert.ToString(salary.TotalDeduction), out totalDeductions);
+
+            decimal netSalary = 0;
+            decimal.TryParse(Convert.ToString(salary.NetSalary), out netSalary);
+
+            decimal pfAmount = 0;
+            decimal.TryParse(Convert.ToString(salary.PFEmployee), out pfAmount);
+            decimal esicAmount = 0;
+            decimal.TryParse(Convert.ToString(salary.ESICEmployee), out esicAmount);
+
+            decimal totalCTC = totalEarnings + pfAmount + esicAmount;
+
+            string employeeCode = Convert.ToString(emp?.EmployeeCode ?? salary.EmployeeCode) ?? "";
+            string employeeName = Convert.ToString(emp?.EmployeeName ?? salary.EmployeeName) ?? "";
+
+            string category = Convert.ToString(emp?.EmployeeType) ?? "UNIVERSAL";
+            if (string.Equals(category, "Prmanent", StringComparison.OrdinalIgnoreCase))
+                category = "Permanent";
+
+            string netPayInWords = NumberToWords(netSalary);
+            if (!string.IsNullOrWhiteSpace(netPayInWords) && !netPayInWords.EndsWith("Only", StringComparison.OrdinalIgnoreCase))
+                netPayInWords += " Only";
+
+            string totalCTCInWords = NumberToWords(totalCTC);
+            if (!string.IsNullOrWhiteSpace(totalCTCInWords) && !totalCTCInWords.EndsWith("Only", StringComparison.OrdinalIgnoreCase))
+                totalCTCInWords += " Only";
+
+            html = html
+                .Replace("{{CompanyName}}", companyName)
+                .Replace("{{CompanyAddress}}", companyAddress)
+                .Replace("{{CompanyContact}}", companyContact)
+
+                .Replace("{{SalaryMonthName}}", salaryMonthName)
+                .Replace("{{SalaryYear}}", salaryYear.ToString())
+                .Replace("{{SalaryMonth}}", salaryMonth.ToString())
+                .Replace("{{SalaryPeriod}}", salaryPeriod)
+
+                .Replace("{{EmployeeName}}", employeeName)
+                .Replace("{{EmployeeCode}}", employeeCode)
+                .Replace("{{FatherName}}", Convert.ToString(emp?.FatherName) ?? "")
+                .Replace("{{DOJ}}", FormatDate(emp?.JoiningDate))
+                .Replace("{{PAN}}", Convert.ToString(emp?.PANNo) ?? "")
+                .Replace("{{BankAccountNo}}", Convert.ToString(emp?.AccountNumber) ?? "")
+                .Replace("{{ESIAcNo}}", string.IsNullOrWhiteSpace(Convert.ToString(emp?.ESICNo)) ? "N.A." : Convert.ToString(emp?.ESICNo))
+                .Replace("{{BranchName}}", Convert.ToString(emp?.BranchName ?? salary.BranchName) ?? "")
+                .Replace("{{DepartmentName}}", Convert.ToString(emp?.DepartmentName) ?? "")
+                .Replace("{{DesignationName}}", Convert.ToString(emp?.DesignationName) ?? "")
+                .Replace("{{Category}}", category)
+                .Replace("{{Scale}}", "A")
+                .Replace("{{BankName}}", Convert.ToString(emp?.BankName) ?? "")
+                .Replace("{{PayMode}}", !string.IsNullOrWhiteSpace(Convert.ToString(emp?.AccountNumber)) && !Convert.ToString(emp?.AccountNumber)!.Equals("Not Provided", StringComparison.OrdinalIgnoreCase) ? "TRANSFER" : "TRANSFER")
+                .Replace("{{Gender}}", Convert.ToString(emp?.Gender)?.ToUpper() ?? "")
+                .Replace("{{PermanentAddress}}", Convert.ToString(emp?.PermanentAddress) ?? "")
+                .Replace("{{ShiftName}}", Convert.ToString(emp?.ShiftName) ?? "")
+                .Replace("{{WorkLocation}}", Convert.ToString(emp?.BranchName ?? emp?.CompCity) ?? "")
+                .Replace("{{UAN}}", Convert.ToString(emp?.UANNo) ?? "")
+                .Replace("{{AadharNo}}", Convert.ToString(emp?.AadhaarNo) ?? "")
+
+                .Replace("{{MonthDays}}", monthDays.ToString())
+                .Replace("{{TotalPaidDays}}", payableDays.ToString("0.##"))
+                .Replace("{{WeeklyOff}}", weeklyOff.ToString())
+                .Replace("{{MaxPayableDays}}", payableDays.ToString("0.##"))
+                .Replace("{{LWP}}", unpaidLeaveDays.ToString("0.##"))
+                .Replace("{{NetPaidDays}}", payableDays.ToString("0.##"))
+
+                .Replace("{{EarningsDeductionsRows}}", rowsSb.ToString().TrimEnd())
+                .Replace("{{TotalEarnings}}", totalEarnings.ToString("N2"))
+                .Replace("{{TotalDeductions}}", totalDeductions.ToString("N2"))
+
+                .Replace("{{NetPay}}", netSalary.ToString("N2"))
+                .Replace("{{NetPayInWords}}", netPayInWords)
+
+                .Replace("{{GrossEarning}}", totalEarnings.ToString("N2"))
+                .Replace("{{EmployerPF}}", pfAmount > 0 ? pfAmount.ToString("N2") : "Nil")
+                .Replace("{{PensionFund}}", "Nil")
+                .Replace("{{ProvidentFund}}", pfAmount > 0 ? pfAmount.ToString("N2") : "Nil")
+                .Replace("{{EmployerESI}}", esicAmount > 0 ? esicAmount.ToString("N2") : "Nil")
+                .Replace("{{TotalCTC}}", totalCTC.ToString("N2"))
+                .Replace("{{TotalCTCInWords}}", totalCTCInWords);
+
+            return html;
+        }
+
         private string FormatAmount(object? amount)
         {
             if (amount == null)
@@ -3032,6 +3320,27 @@ namespace HRManagement.API.Repository
                     Message = ex.Message
                 };
             }
+        }
+
+
+
+
+        public async Task<EmployeeAdvanceEligibilityModel?>
+            GetEmployeeAdvanceEligibilityAsync(int employeeId)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@EmployeeId", employeeId, DbType.Int32);
+
+            var result = await connection.QuerySingleOrDefaultAsync
+                <EmployeeAdvanceEligibilityModel>(
+                    "dbo.SP_GetEmployeeAdvanceEligibility",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+            return result;
         }
 
 

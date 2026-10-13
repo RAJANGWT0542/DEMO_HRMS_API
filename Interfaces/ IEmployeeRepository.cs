@@ -47,6 +47,7 @@ namespace HRManagement.API.Interfaces
 
         Task<object> GetEmployeeSalaryMonthWise(GetEmployeeSalaryMonthWiseRequest request);
         Task<string?> GenerateSalarySlip(SalarySlipRequest request);
+        Task<string?> GenerateEmployeeSalaryMonthWiseSlip(GetEmployeeSalaryMonthWiseRequest request);
         Task<object> GetAttendanceLogs(GetAttendanceLogsRequest request);
         Task<ApiResponse<dynamic>> DisableEmployee(int employeeId, int? modifiedBy);
         Task<ApiResponse<dynamic>> EnableEmployee(int employeeId, int? modifiedBy);
@@ -79,6 +80,9 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> GetEmployee60Async(
             GetEmployee60Request request
         );
+
+        Task<EmployeeAdvanceEligibilityModel?>
+            GetEmployeeAdvanceEligibilityAsync(int employeeId);
 
     }
 }

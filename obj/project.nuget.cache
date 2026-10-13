@@ -1,11 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "9X4W57CL7lM=",
+  "dgSpecHash": "N5vOP6Mnmzc=",
   "success": true,
   "projectFilePath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/HRManagement.API.csproj",
   "expectedPackageFiles": [
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/azure.core/1.38.0/azure.core.1.38.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/azure.identity/1.11.4/azure.identity.1.11.4.nupkg.sha512",
+    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/bcrypt.net-next/4.2.0/bcrypt.net-next.4.2.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/dapper/2.1.35/dapper.2.1.35.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/firebaseadmin/3.6.0/firebaseadmin.3.6.0.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/google.api.gax/4.13.1/google.api.gax.4.13.1.nupkg.sha512",
@@ -71,9 +72,9 @@
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/system.text.encodings.web/4.7.2/system.text.encodings.web.4.7.2.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/system.text.json/4.7.2/system.text.json.4.7.2.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/system.threading.tasks.extensions/4.5.4/system.threading.tasks.extensions.4.5.4.nupkg.sha512",
-    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.netcore.app.ref/8.0.24/microsoft.netcore.app.ref.8.0.24.nupkg.sha512",
     "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.24/microsoft.aspnetcore.app.ref.8.0.24.nupkg.sha512",
-    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.netcore.app.host.osx-arm64/8.0.24/microsoft.netcore.app.host.osx-arm64.8.0.24.nupkg.sha512"
+    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.netcore.app.host.osx-arm64/8.0.24/microsoft.netcore.app.host.osx-arm64.8.0.24.nupkg.sha512",
+    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/microsoft.netcore.app.ref/8.0.24/microsoft.netcore.app.ref.8.0.24.nupkg.sha512"
   ],
   "logs": []
 }

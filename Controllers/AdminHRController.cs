@@ -580,6 +580,73 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpGet("DownloadEmployeeSalaryMonthWisePdf")]
+        [HttpGet("DownloadSalarySlipPdf")]
+        [HttpGet("DownloadEmployeeSalarySlipPdf")]
+        public async Task<IActionResult> DownloadEmployeeSalaryMonthWisePdf(
+        [FromQuery] GetEmployeeSalaryMonthWiseRequest request,
+        [FromQuery] string? format = null)
+        {
+            if (request == null)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Request is required."
+                });
+            }
+
+            if (!request.EmployeeId.HasValue || request.EmployeeId.Value <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "EmployeeId is required."
+                });
+            }
+
+            if (request.SalaryMonth < 1 || request.SalaryMonth > 12)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "SalaryMonth must be between 1 and 12."
+                });
+            }
+
+            if (request.SalaryYear < 2000)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Invalid SalaryYear."
+                });
+            }
+
+            var html = await _employeeRepository.GenerateEmployeeSalaryMonthWiseSlip(request);
+
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return NotFound(new
+                {
+                    Status = 0,
+                    Message = "Salary record not found for the selected employee, month, and year."
+                });
+            }
+
+            if (string.Equals(format, "html", StringComparison.OrdinalIgnoreCase))
+            {
+                return Content(html, "text/html; charset=utf-8");
+            }
+
+            var pdf = await _htmlToPdfService.ConvertAsync(html);
+            var fileName = $"PaySlip_{request.EmployeeId.Value}_{request.SalaryYear}_{request.SalaryMonth:D2}.pdf";
+
+            return File(pdf, "application/pdf", fileName);
+        }
+
+
+
         [HttpGet("GetAttendanceLogs")]
         public async Task<IActionResult> GetAttendanceLogs(
         [FromQuery] GetAttendanceLogsRequest request)

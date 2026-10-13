@@ -17,6 +17,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using HRManagement.API.Repositories;
+using HRManagement.Interfaces;
+using YourProject.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 // Listen on all network interfaces
@@ -175,6 +177,7 @@ builder.Services.AddScoped<ICandidateInterviewRepository, CandidateInterviewRepo
 builder.Services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
 builder.Services.AddScoped<IEmployee360Repository, Employee360Repository>();
 builder.Services.AddScoped<IEmployeeAdvanceRepository, EmployeeAdvanceRepository>();
+builder.Services.AddScoped<IEmployeeSalarySlipPasswordRepository, EmployeeSalarySlipPasswordRepository>();
 var app = builder.Build();
 
 app.UseCors(policy =>

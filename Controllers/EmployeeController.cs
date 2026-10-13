@@ -712,6 +712,52 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpGet("eligibility/{employeeId:int}")]
+        public async Task<IActionResult> GetEmployeeAdvanceEligibility(
+            int employeeId)
+        {
+            if (employeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "A valid EmployeeId is required."
+                });
+            }
+
+            try
+            {
+                var result = await _employeeRepository.GetEmployeeAdvanceEligibilityAsync(
+                        employeeId);
+
+                if (result == null)
+                {
+                    return NotFound(new
+                    {
+                        success = false,
+                        message = "Employee advance eligibility details not found."
+                    });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Employee advance eligibility fetched successfully.",
+                    data = result
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "An error occurred while fetching employee advance eligibility."
+                });
+            }
+        }
+
+
+
 
 
     }

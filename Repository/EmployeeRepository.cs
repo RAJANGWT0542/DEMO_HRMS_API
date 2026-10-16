@@ -14,6 +14,7 @@ using HRManagement.API.Models.Request;
 using HRManagement.API.Models.Requests;
 using System.Data;
 using System.Globalization;
+using System.Text.Json;
 
 namespace HRManagement.API.Repository
 {
@@ -53,35 +54,57 @@ namespace HRManagement.API.Repository
             };
         }
 
-        public async Task<ApiResponse<dynamic>> GetEmployeeDetails(EmployeeDetailsRequest request)
+        public async Task<ApiResponse<dynamic>> GetEmployeeDetails(
+    EmployeeDetailsRequest request)
         {
             using var connection = _context.CreateConnection();
 
-            var parameter = new DynamicParameters();
-
-            parameter.Add("@EmployeeId", request.EmployeeId);
-            parameter.Add("@EmployeeCode", request.EmployeeCode);
+            var parameters = new DynamicParameters();
+            parameters.Add("@EmployeeId", request.EmployeeId);
+            parameters.Add("@EmployeeCode", request.EmployeeCode);
 
             using var multi = await connection.QueryMultipleAsync(
-                "SP_GetEmployeeDetailsApp",
-                parameter,
-                commandType: CommandType.StoredProcedure);
+                "dbo.SP_GetEmployeeDetailsApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
 
+            // 1. Employee details
             var employee = await multi.ReadFirstOrDefaultAsync<dynamic>();
 
+            if (employee == null)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Employee details not found.",
+                    Data = null
+                };
+            }
+
+            // 2. Addresses
             var addresses = (await multi.ReadAsync<dynamic>()).ToList();
 
+            // 3. Emergency contacts
             var emergencyContacts = (await multi.ReadAsync<dynamic>()).ToList();
 
+            // 4. Bank details
             var bankDetails = (await multi.ReadAsync<dynamic>()).ToList();
 
+            // 5. Documents
             var documents = (await multi.ReadAsync<dynamic>()).ToList();
 
+            // 6. Education
             var education = (await multi.ReadAsync<dynamic>()).ToList();
 
+            // 7. Experiences
             var experiences = (await multi.ReadAsync<dynamic>()).ToList();
 
+            // 8. Family members
             var familyMembers = (await multi.ReadAsync<dynamic>()).ToList();
+
+            // 9. Vaccinations
+            var vaccinations = (await multi.ReadAsync<dynamic>()).ToList();
 
             return new ApiResponse<dynamic>
             {
@@ -96,7 +119,8 @@ namespace HRManagement.API.Repository
                     Documents = documents,
                     Education = education,
                     Experiences = experiences,
-                    FamilyMembers = familyMembers
+                    FamilyMembers = familyMembers,
+                    Vaccinations = vaccinations
                 }
             };
         }
@@ -360,7 +384,8 @@ namespace HRManagement.API.Repository
 
 
 
-        public async Task<ApiResponse<dynamic>> GetEmployeesBranchWise(GetEmployeesBranchWiseRequest request)
+        public async Task<ApiResponse<dynamic>> GetEmployeesBranchWise(
+    GetEmployeesBranchWiseRequest request)
         {
             using var connection = _context.CreateConnection();
 
@@ -373,9 +398,10 @@ namespace HRManagement.API.Repository
             parameter.Add("@IsActive", request.IsActive);
 
             using var multi = await connection.QueryMultipleAsync(
-                "SP_GetEmployeesBranchWise",
+                "dbo.SP_GetEmployeesBranchWise",
                 parameter,
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure
+            );
 
             var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
 
@@ -389,7 +415,84 @@ namespace HRManagement.API.Repository
                 };
             }
 
-            var employees = (await multi.ReadAsync<dynamic>()).ToList();
+            var employeeRows = await multi.ReadAsync<dynamic>();
+
+            var employees = new List<Dictionary<string, object?>>();
+
+            foreach (var employee in employeeRows)
+            {
+                var row = (IDictionary<string, object>)employee;
+
+                // Copy Dapper row into a normal dictionary.
+                var employeeData = row.ToDictionary(
+                    item => item.Key,
+                    item => (object?)item.Value,
+                    StringComparer.OrdinalIgnoreCase
+                );
+
+                // Find the Vaccinations column.
+                var vaccinationKey = employeeData.Keys.FirstOrDefault(
+                    key => key.Equals(
+                        "Vaccinations",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+
+                object vaccinationsArray = new List<object>();
+
+                if (vaccinationKey != null &&
+                    employeeData[vaccinationKey] != null &&
+                    employeeData[vaccinationKey] != DBNull.Value)
+                {
+                    var vaccinationValue = employeeData[vaccinationKey];
+
+                    try
+                    {
+                        if (vaccinationValue is JsonElement element)
+                        {
+                            // Handle JSON that is already a JsonElement.
+                            if (element.ValueKind == JsonValueKind.Array)
+                            {
+                                vaccinationsArray = element.Clone();
+                            }
+                            else if (element.ValueKind == JsonValueKind.String)
+                            {
+                                var json = element.GetString();
+
+                                vaccinationsArray =
+                                    string.IsNullOrWhiteSpace(json)
+                                        ? new List<object>()
+                                        : JsonDocument.Parse(json).RootElement.Clone();
+                            }
+                        }
+                        else
+                        {
+                            // SQL Server FOR JSON PATH normally returns a string.
+                            var json = vaccinationValue.ToString();
+                            if (!string.IsNullOrWhiteSpace(json))
+                            {
+                                using var document = JsonDocument.Parse(json);
+
+                                if (document.RootElement.ValueKind ==
+                                    JsonValueKind.Array)
+                                {
+                                    vaccinationsArray =
+                                        document.RootElement.Clone();
+                                }
+                            }
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                        // Keep the response valid if the SQL JSON is malformed.
+                        vaccinationsArray = new List<object>();
+                    }
+                }
+
+                employeeData["Vaccinations"] = vaccinationsArray;
+
+                employees.Add(employeeData);
+            }
 
             return new ApiResponse<dynamic>
             {
@@ -3434,6 +3537,77 @@ namespace HRManagement.API.Repository
                 Data = data
             };
         }
+
+
+        public async Task<dynamic?> SaveEmployeeVaccineMasterAsync(
+            SaveEmployeeVaccineMasterRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@VaccineId", request.VaccineId, DbType.Int32);
+            parameters.Add("@VaccineName", request.VaccineName, DbType.String);
+            parameters.Add("@Description", request.Description, DbType.String);
+            parameters.Add("@IsActive", request.IsActive, DbType.Boolean);
+            parameters.Add("@CreatedBy", request.CreatedBy, DbType.Int32);
+
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "dbo.SP_SaveEmployeeVaccineMasterApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+
+        public async Task<IEnumerable<dynamic>> GetEmployeeVaccineMasterAsync(
+            int? vaccineId,
+            bool? isActive)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@VaccineId", vaccineId, DbType.Int32);
+            parameters.Add("@IsActive", isActive, DbType.Boolean);
+
+            var result = await connection.QueryAsync(
+                "dbo.SP_GetEmployeeVaccineMasterApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result;
+        }
+
+        public async Task<dynamic?> SaveEmployeeVaccinationAsync(
+            SaveEmployeeVaccinationRequest request)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+            parameters.Add("@VaccineId", request.VaccineId, DbType.Int32);
+            parameters.Add("@IsVaccinated", request.IsVaccinated, DbType.Boolean);
+            parameters.Add(
+                "@VaccinatedDateTime",
+                request.VaccinatedDateTime,
+                DbType.DateTime2);
+            parameters.Add("@CreatedBy", request.CreatedBy, DbType.Int32);
+            parameters.Add("@ModifiedBy", request.ModifiedBy, DbType.Int32);
+
+            return await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "dbo.SP_SaveEmployeeVaccinationApp",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+
+
+
 
     }
 }

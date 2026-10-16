@@ -20,9 +20,7 @@ namespace HRManagement.API.Repository
         public async Task<ApiResponse<object>> LoginAsync(LoginRequest request)
         {
             using var connection = _context.CreateConnection();
-
             DynamicParameters parameter = new();
-
             parameter.Add("@UserName", request.UserName);
             parameter.Add("@Password", request.Password);
             parameter.Add("@IPAddress", request.IPAddress);

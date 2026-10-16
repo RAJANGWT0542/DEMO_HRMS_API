@@ -85,6 +85,15 @@ namespace HRManagement.API.Interfaces
             GetEmployeeAdvanceEligibilityAsync(int employeeId);
 
         Task<object> GetEmployeeLeaveRequestsAsync(EmployeeLeaveRequest request);
+        Task<dynamic?> SaveEmployeeVaccineMasterAsync(
+           SaveEmployeeVaccineMasterRequest request);
+
+        Task<IEnumerable<dynamic>> GetEmployeeVaccineMasterAsync(
+           int? vaccineId,
+           bool? isActive);
+
+        Task<dynamic?> SaveEmployeeVaccinationAsync(
+           SaveEmployeeVaccinationRequest request);
 
 
 

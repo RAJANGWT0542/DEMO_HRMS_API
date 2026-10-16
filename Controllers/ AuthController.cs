@@ -30,7 +30,6 @@ namespace HRManagement.API.Controllers
         public async Task<IActionResult> Login(LoginRequest request)
         {
             var response = await _authRepository.LoginAsync(request);
-
             if (response.Status == 1 && response.Data is not null)
             {
                 dynamic user = response.Data;

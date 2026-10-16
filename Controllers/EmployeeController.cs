@@ -769,6 +769,99 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpPost("save-vaccine")]
+        public async Task<IActionResult> SaveEmployeeVaccineMaster(
+            [FromBody] SaveEmployeeVaccineMasterRequest request)
+        {
+            try
+            {
+                var result =
+                    await _employeeRepository.SaveEmployeeVaccineMasterAsync(request);
+
+                if (result == null)
+                {
+                    return StatusCode(500, new
+                    {
+                        status = 0,
+                        message = "No response received from database."
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = "An error occurred while saving the vaccine.",
+                    error = ex.Message
+                });
+            }
+        }
+
+
+
+        [HttpGet("get-vaccines")]
+        public async Task<IActionResult> GetEmployeeVaccineMaster(
+            [FromQuery] int? vaccineId = null,
+            [FromQuery] bool? isActive = null)
+        {
+            try
+            {
+                var result = await _employeeRepository.GetEmployeeVaccineMasterAsync(
+                    vaccineId,
+                    isActive);
+
+                return Ok(new
+                {
+                    status = 1,
+                    message = "Vaccine records retrieved successfully.",
+                    data = result
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = "An error occurred while retrieving vaccine records."
+                });
+            }
+        }
+
+        [HttpPost("save-employee-vaccinated")]
+        public async Task<IActionResult> SaveEmployeeVaccination(
+            [FromBody] SaveEmployeeVaccinationRequest request)
+        {
+            try
+            {
+                var result =
+                    await _employeeRepository.SaveEmployeeVaccinationAsync(request);
+
+                if (result == null)
+                {
+                    return StatusCode(500, new
+                    {
+                        status = 0,
+                        message = "No response received from database."
+                    });
+                }
+
+                return Ok(result);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    status = 0,
+                    message = "An error occurred while saving employee vaccination."
+                });
+            }
+        }
+
+
+
 
 
     }

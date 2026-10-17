@@ -232,7 +232,6 @@ using (var scope = app.Services.CreateScope())
         if (dbContext.Database.CanConnect())
         {
             Console.WriteLine("Database connected successfully!");
-            Console.WriteLine("Database: HRMS_DB");
         }
         else
         {

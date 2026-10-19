@@ -54,76 +54,97 @@ namespace HRManagement.API.Repository
             };
         }
 
+
         public async Task<ApiResponse<dynamic>> GetEmployeeDetails(
-    EmployeeDetailsRequest request)
+            EmployeeDetailsRequest request)
         {
-            using var connection = _context.CreateConnection();
-
-            var parameters = new DynamicParameters();
-            parameters.Add("@EmployeeId", request.EmployeeId);
-            parameters.Add("@EmployeeCode", request.EmployeeCode);
-
-            using var multi = await connection.QueryMultipleAsync(
-                "dbo.SP_GetEmployeeDetailsApp",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
-
-            // 1. Employee details
-            var employee = await multi.ReadFirstOrDefaultAsync<dynamic>();
-
-            if (employee == null)
+            try
             {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@EmployeeId", request.EmployeeId);
+                parameters.Add("@EmployeeCode", request.EmployeeCode);
+
+                using var multi = await connection.QueryMultipleAsync(
+                    "dbo.SP_GetEmployeeDetailsApp",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                // 1. Employee details
+                var employee = (await multi.ReadAsync<dynamic>())
+                    .FirstOrDefault();
+
+                // 2. Addresses
+                var addresses = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // 3. Emergency contacts
+                var emergencyContacts = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // 4. Bank details
+                var bankDetails = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // 5. Documents
+                var documents = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // 6. Education
+                var education = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // 7. Experiences
+                var experiences = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // 8. Family members
+                var familyMembers = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // Employee not found or inactive
+                if (employee == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Employee details not found.",
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Employee details fetched successfully.",
+                    Data = new
+                    {
+                        Employee = employee,
+                        Addresses = addresses,
+                        EmergencyContacts = emergencyContacts,
+                        BankDetails = bankDetails,
+                        Documents = documents,
+                        Education = education,
+                        Experiences = experiences,
+                        FamilyMembers = familyMembers
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+
                 return new ApiResponse<dynamic>
                 {
                     Status = 0,
-                    Message = "Employee details not found.",
+                    Message = "Failed to fetch employee details: " + ex.Message,
                     Data = null
                 };
             }
-
-            // 2. Addresses
-            var addresses = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 3. Emergency contacts
-            var emergencyContacts = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 4. Bank details
-            var bankDetails = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 5. Documents
-            var documents = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 6. Education
-            var education = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 7. Experiences
-            var experiences = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 8. Family members
-            var familyMembers = (await multi.ReadAsync<dynamic>()).ToList();
-
-            // 9. Vaccinations
-            var vaccinations = (await multi.ReadAsync<dynamic>()).ToList();
-
-            return new ApiResponse<dynamic>
-            {
-                Status = 1,
-                Message = "Employee details fetched successfully.",
-                Data = new
-                {
-                    Employee = employee,
-                    Addresses = addresses,
-                    EmergencyContacts = emergencyContacts,
-                    BankDetails = bankDetails,
-                    Documents = documents,
-                    Education = education,
-                    Experiences = experiences,
-                    FamilyMembers = familyMembers,
-                    Vaccinations = vaccinations
-                }
-            };
         }
+
 
         public async Task<ApiResponse<dynamic>> GetEmployeeAttendanceDetails(EmployeeDetailsRequest request)
         {

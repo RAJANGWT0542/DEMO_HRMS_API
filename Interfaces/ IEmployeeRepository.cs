@@ -97,6 +97,8 @@ namespace HRManagement.API.Interfaces
         Task<dynamic> UpdateEmployeeAllowSelfie(
          UpdateEmployeeAllowSelfieRequest request);
 
+        Task<dynamic?> GetEmployeeAllowSelfie(int employeeId);
+
 
 
     }

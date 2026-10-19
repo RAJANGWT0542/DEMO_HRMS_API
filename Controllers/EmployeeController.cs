@@ -883,6 +883,35 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpGet("GetEmployeeAllowSelfie")]
+        public async Task<IActionResult> GetEmployeeAllowSelfie(
+            [FromQuery] int employeeId)
+        {
+            if (employeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    status = 0,
+                    message = "Valid EmployeeId is required."
+                });
+            }
+
+            var result = await _employeeRepository
+                .GetEmployeeAllowSelfie(employeeId);
+
+            if (result == null)
+            {
+                return NotFound(new
+                {
+                    status = 0,
+                    message = "Employee not found."
+                });
+            }
+
+            return Ok(result);
+        }
+
+
 
 
 

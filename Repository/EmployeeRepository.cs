@@ -3626,6 +3626,22 @@ namespace HRManagement.API.Repository
 
 
 
+        public async Task<dynamic?> GetEmployeeAllowSelfie(int employeeId)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@EmployeeId", employeeId);
+
+            return await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "dbo.SP_GetEmployeeAllowSelfie",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+
+
 
 
     }

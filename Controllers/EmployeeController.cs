@@ -862,6 +862,28 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpPost("UpdateEmployeeAllowSelfie")]
+        public async Task<IActionResult> UpdateEmployeeAllowSelfie(
+            [FromBody] UpdateEmployeeAllowSelfieRequest request)
+        {
+            if (request == null ||
+                string.IsNullOrWhiteSpace(request.EmployeeIds))
+            {
+                return BadRequest(new
+                {
+                    status = 0,
+                    message = "EmployeeIds is required."
+                });
+            }
+
+            var result = await _employeeRepository
+                .UpdateEmployeeAllowSelfie(request);
+
+            return Ok(result);
+        }
+
+
+
 
 
     }

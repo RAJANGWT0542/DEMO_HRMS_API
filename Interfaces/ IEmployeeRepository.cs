@@ -94,6 +94,8 @@ namespace HRManagement.API.Interfaces
 
         Task<dynamic?> SaveEmployeeVaccinationAsync(
            SaveEmployeeVaccinationRequest request);
+        Task<dynamic> UpdateEmployeeAllowSelfie(
+         UpdateEmployeeAllowSelfieRequest request);
 
 
 

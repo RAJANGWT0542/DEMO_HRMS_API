@@ -180,6 +180,7 @@ builder.Services.AddScoped<IEmployee360Repository, Employee360Repository>();
 builder.Services.AddScoped<IEmployeeAdvanceRepository, EmployeeAdvanceRepository>();
 builder.Services.AddScoped<IEmployeeSalarySlipPasswordRepository, EmployeeSalarySlipPasswordRepository>();
 builder.Services.AddScoped<ITrainingContentModuleRepository, TrainingContentModuleRepository>();
+builder.Services.AddScoped<ISignaturesMasterRepository, SignaturesMasterRepository>();
 
 var app = builder.Build();
 

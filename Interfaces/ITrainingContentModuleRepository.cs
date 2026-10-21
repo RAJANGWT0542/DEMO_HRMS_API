@@ -1,4 +1,5 @@
 
+using HRManagement.API.Models;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Training;
 
@@ -26,6 +27,8 @@ namespace HRManagement.API.Repositories.Interfaces
 
         Task<dynamic> UpdateTrainingPlanApprovalAsync(
         UpdateTrainingPlanApprovalRequest request);
+        Task<ApiResponse<dynamic>> GetTrainingDashboardAsync(
+            TrainingDashboardRequest request);
 
     }
 }

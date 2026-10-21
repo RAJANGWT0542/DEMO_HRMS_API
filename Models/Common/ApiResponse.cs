@@ -20,6 +20,7 @@ namespace HRManagement.API.Models.Common
         public string? Token { get; set; }
 
         public T? Data { get; set; }
+        public object SignatureId { get; internal set; }
     }
 }
 

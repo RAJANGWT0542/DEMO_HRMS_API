@@ -1,4 +1,5 @@
 
+using HRManagement.API.Models;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Training;
 using HRManagement.API.Repositories.Interfaces;
@@ -199,6 +200,16 @@ namespace HRManagement.API.Controllers
                     Message = ex.Message
                 });
             }
+        }
+
+        [HttpGet("GetTrainingDashboard")]
+        public async Task<IActionResult> GetTrainingDashboard(
+            [FromQuery] TrainingDashboardRequest request)
+        {
+            var response =
+                await _repository.GetTrainingDashboardAsync(request);
+
+            return Ok(response);
         }
 
 

@@ -2,6 +2,7 @@ using System.Data;
 using System.Text.Json;
 using Dapper;
 using HRManagement.API.Data;
+using HRManagement.API.Models;
 using HRManagement.API.Models.Common;
 using HRManagement.API.Models.Training;
 using HRManagement.API.Repositories.Interfaces;
@@ -317,6 +318,64 @@ namespace HRManagement.API.Repositories
                 Status = 0,
                 Message = "No response received from the stored procedure."
             };
+        }
+
+        public async Task<ApiResponse<dynamic>> GetTrainingDashboardAsync(
+            TrainingDashboardRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@CompanyId", request.CompanyId);
+                parameters.Add("@BranchId", request.BranchId);
+
+                using var multi = await connection.QueryMultipleAsync(
+                    "dbo.SP_GetTrainingDashboard",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                // Result set 1: Summary cards
+                var summary = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // Result set 2: Training categories
+                var categories = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // Result set 3: Training status overview
+                var statusOverview = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                // Result set 4: Department-wise training
+                var departmentWise = (await multi.ReadAsync<dynamic>())
+                    .ToList();
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Training dashboard fetched successfully.",
+                    Data = new
+                    {
+                        Summary = summary.FirstOrDefault(),
+                        Categories = categories,
+                        StatusOverview = statusOverview,
+                        DepartmentWise = departmentWise
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = $"Failed to fetch training dashboard: {ex.Message}",
+                    Data = null
+                };
+            }
         }
 
 

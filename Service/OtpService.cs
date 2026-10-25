@@ -239,8 +239,8 @@ namespace HRManagement.API.Service
 
 
         public async Task<bool> SaveOtp(
-    string contactNo,
-    string otp)
+            string contactNo,
+            string otp)
         {
             try
             {
@@ -262,18 +262,53 @@ namespace HRManagement.API.Service
                     return false;
                 }
 
-                var redisKey =
-                    $"otp:{cleanContactNo}";
+                bool savedInCache = false;
+                bool savedInDb = false;
 
-                await _redis.SetAsync(
-                    redisKey,
-                    otp,
-                    TimeSpan.FromMinutes(5));
+                // 1. Save in Cache (Redis / In-Memory Fallback)
+                try
+                {
+                    var redisKey = $"otp:{cleanContactNo}";
+                    await _redis.SetAsync(
+                        redisKey,
+                        otp,
+                        TimeSpan.FromMinutes(5));
+                    savedInCache = true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[OtpService] Cache SetAsync error: {ex.Message}");
+                }
 
-                return true;
+                // 2. Also save in Database via SP_InsertEmployeeOtp
+                try
+                {
+                    using var connection = new SqlConnection(_connectionString);
+                    var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                        "SP_InsertEmployeeOtp",
+                        new
+                        {
+                            ContactNo = cleanContactNo,
+                            Otp = otp
+                        },
+                        commandType: CommandType.StoredProcedure
+                    );
+
+                    if (result != null && Convert.ToInt32(result.Status) == 1)
+                    {
+                        savedInDb = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[OtpService] SP_InsertEmployeeOtp error: {ex.Message}");
+                }
+
+                return savedInCache || savedInDb;
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"[OtpService] SaveOtp unexpected error: {ex.Message}");
                 return false;
             }
         }
@@ -281,35 +316,9 @@ namespace HRManagement.API.Service
 
         // Verify OTP
 
-        // public async Task<dynamic> VerifyOtp(
-        // string contactNo,
-        // string otp)
-        // {
-        //     var connectionString =
-        //         _configuration.GetConnectionString(
-        //             "DefaultConnection"
-        //         );
-
-        //     using var connection =
-        //         new SqlConnection(connectionString);
-
-        //     var result =
-        //         await connection.QueryFirstOrDefaultAsync<dynamic>(
-        //             "SP_VerifyEmployeeOtp",
-        //             new
-        //             {
-        //                 ContactNo = contactNo,
-        //                 Otp = otp
-        //             },
-        //             commandType: CommandType.StoredProcedure
-        //         );
-
-        //     return result;
-        // }
-
         public async Task<dynamic> VerifyOtp(
-    string contactNo,
-    string otp)
+            string contactNo,
+            string otp)
         {
             var cleanContactNo =
                 new string(
@@ -342,36 +351,60 @@ namespace HRManagement.API.Service
                 };
             }
 
-            var redisKey =
-                $"otp:{cleanContactNo}";
+            bool isOtpValid = false;
+            var redisKey = $"otp:{cleanContactNo}";
 
-            var savedOtp =
-                await _redis.GetAsync<string>(redisKey);
+            // 1. Try Cache first (Redis / In-Memory)
+            try
+            {
+                var savedOtp = await _redis.GetAsync<string>(redisKey);
+                if (!string.IsNullOrWhiteSpace(savedOtp) &&
+                    string.Equals(savedOtp.Trim(), otp.Trim(), StringComparison.Ordinal))
+                {
+                    isOtpValid = true;
+                    await _redis.RemoveAsync(redisKey);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[OtpService] Cache GetAsync error: {ex.Message}");
+            }
 
-            if (string.IsNullOrWhiteSpace(savedOtp))
+            // 2. If not verified in cache, try Database SP_VerifyEmployeeOtp
+            if (!isOtpValid)
+            {
+                try
+                {
+                    using var connection = new SqlConnection(_connectionString);
+                    var dbResult = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                        "SP_VerifyEmployeeOtp",
+                        new
+                        {
+                            ContactNo = cleanContactNo,
+                            Otp = otp.Trim()
+                        },
+                        commandType: CommandType.StoredProcedure
+                    );
+
+                    if (dbResult != null && Convert.ToInt32(dbResult.Status) == 1)
+                    {
+                        return dbResult;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[OtpService] SP_VerifyEmployeeOtp error: {ex.Message}");
+                }
+            }
+
+            if (!isOtpValid)
             {
                 return new
                 {
                     Status = 0,
-                    Message = "OTP expired or not found."
+                    Message = "Invalid or expired OTP."
                 };
             }
-
-            if (!string.Equals(
-                    savedOtp,
-                    otp,
-                    StringComparison.Ordinal))
-            {
-                return new
-                {
-                    Status = 0,
-                    Message = "Invalid OTP."
-                };
-            }
-
-            // OTP is valid.
-            // Delete it so it cannot be reused.
-            await _redis.RemoveAsync(redisKey);
 
             var employee =
                 await FindEmployeeForOtpAsync(cleanContactNo);

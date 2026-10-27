@@ -183,6 +183,7 @@ builder.Services.AddScoped<ITrainingContentModuleRepository, TrainingContentModu
 builder.Services.AddScoped<ISignaturesMasterRepository, SignaturesMasterRepository>();
 builder.Services.AddScoped<IEmployeeExpenseRepository, EmployeeExpenseRepository>();
 builder.Services.AddScoped<IAssetsRepository, AssetsRepository>();
+builder.Services.AddScoped<IMenuPermissionRepository, MenuPermissionRepository>();
 
 var app = builder.Build();
 

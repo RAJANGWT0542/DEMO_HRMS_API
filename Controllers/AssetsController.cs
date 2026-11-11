@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using HRManagement.API.Interfaces;
 using HRManagement.API.Models.Request;
+using HRManagement.API.Models.Common;
 
 namespace HRManagement.API.Controllers
 {
@@ -268,6 +269,49 @@ namespace HRManagement.API.Controllers
                 return BadRequest(response);
 
             return Ok(response);
+        }
+
+
+        [HttpGet("asset-allocations")]
+        public async Task<IActionResult> GetAssetAllocationsByEmployeeIds(
+        [FromQuery] string employeeIds)
+        {
+            if (string.IsNullOrWhiteSpace(employeeIds))
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Please provide EmployeeIds.",
+                    Data = null
+                });
+            }
+
+            // Validate multiple EmployeeIds
+            var validEmployeeIds = employeeIds
+                .Split(',')
+                .All(id => int.TryParse(id.Trim(), out var value) && value > 0);
+
+            if (!validEmployeeIds)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Invalid EmployeeIds. Provide comma-separated positive integer IDs.",
+                    Data = null
+                });
+            }
+
+            var request = new GetAssetAllocationsByEmployeeIdsRequest
+            {
+                EmployeeIds = employeeIds
+            };
+
+            var response = await _repository
+                .GetAssetAllocationsByEmployeeIds(request);
+
+            return response.Status == 1
+                ? Ok(response)
+                : BadRequest(response);
         }
 
 

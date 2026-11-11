@@ -490,5 +490,63 @@ namespace HRManagement.API.Repository
         }
 
 
+        public async Task<ApiResponse<dynamic>> GetAssetAllocationsByEmployeeIds(
+        GetAssetAllocationsByEmployeeIdsRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add(
+                    "@EmployeeIds",
+                    request.EmployeeIds,
+                    DbType.String);
+
+                var data = (await connection.QueryAsync<dynamic>(
+                    "dbo.SP_GetAssetAllocationsByEmployeeIds",
+                    parameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 60
+                )).ToList();
+
+                // Handle validation or SQL error returned by stored procedure.
+                if (data.Count == 1 &&
+                    data[0] is IDictionary<string, object> row &&
+                    row.ContainsKey("Status") &&
+                    row.ContainsKey("Message") &&
+                    !row.ContainsKey("AllocationId"))
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = Convert.ToString(row["Message"])
+                                  ?? "Failed to fetch asset allocations.",
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = data.Count > 0
+                        ? "Employee asset allocations fetched successfully."
+                        : "No asset allocations found for the selected employees.",
+                    Data = data
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
     }
 }

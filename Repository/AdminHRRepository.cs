@@ -1276,6 +1276,71 @@ int? departmentId,
         }
 
 
+        public async Task<ApiResponse<dynamic>> UpdateEmployeeShift(
+        UpdateEmployeeShiftRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@EmployeeIds", request.EmployeeIds, DbType.String);
+                parameters.Add("@ShiftId", request.ShiftId, DbType.Int32);
+                parameters.Add("@ModifiedBy", request.ModifiedBy, DbType.Int32);
+
+                var result = (await connection.QueryAsync<dynamic>(
+                    "dbo.SP_UpdateEmployeeShift",
+                    parameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 60
+                )).ToList();
+
+                if (result.Count == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from stored procedure.",
+                        Data = null
+                    };
+                }
+
+                var response = (IDictionary<string, object>)result[0];
+
+                int status = Convert.ToInt32(response["Status"]);
+                string message = Convert.ToString(response["Message"])
+                                 ?? "Operation completed.";
+
+                if (status == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = message,
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = message,
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
 
 
 

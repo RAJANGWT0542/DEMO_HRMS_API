@@ -48,5 +48,6 @@ namespace HRManagement.API.Interfaces
             DateTime? toDate);
 
         Task<dynamic> UpdateEmployeeAdvanceStatus(EmployeeAdvanceStatusModel model);
+        Task<ApiResponse<dynamic>> UpdateEmployeeShift(UpdateEmployeeShiftRequest request);
     }
 }

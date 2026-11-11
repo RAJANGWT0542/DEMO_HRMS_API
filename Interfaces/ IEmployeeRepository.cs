@@ -98,6 +98,10 @@ namespace HRManagement.API.Interfaces
          UpdateEmployeeAllowSelfieRequest request);
 
         Task<dynamic?> GetEmployeeAllowSelfie(int employeeId);
+        Task<ApiResponse<dynamic>> SaveEmployeeExperienceAsync(
+        SaveEmployeeExperienceRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeExperienceAsync(
+        GetEmployeeExperienceRequest request);
 
 
 

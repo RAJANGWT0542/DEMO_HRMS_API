@@ -913,6 +913,184 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpPost("SaveEmployeeExperience")]
+        public async Task<IActionResult> SaveEmployeeExperience(
+            [FromBody] SaveEmployeeExperienceRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Invalid request.",
+                    Data = null
+                });
+            }
+
+            if (request.EmployeeId <= 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Please provide a valid EmployeeId.",
+                    Data = null
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(request.CompanyName))
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "CompanyName is required.",
+                    Data = null
+                });
+            }
+
+            if (request.ExperienceId.HasValue && request.ExperienceId.Value < 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Invalid ExperienceId.",
+                    Data = null
+                });
+            }
+
+            if (request.FromDate.HasValue &&
+                request.ToDate.HasValue &&
+                request.FromDate.Value.Date > request.ToDate.Value.Date)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "FromDate cannot be greater than ToDate.",
+                    Data = null
+                });
+            }
+
+            if (request.LastSalary.HasValue && request.LastSalary.Value < 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "LastSalary cannot be negative.",
+                    Data = null
+                });
+            }
+
+            if (request.ExperienceId.GetValueOrDefault() == 0 &&
+                (!request.CreatedBy.HasValue || request.CreatedBy <= 0))
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Valid CreatedBy is required when inserting.",
+                    Data = null
+                });
+            }
+
+            if (request.ExperienceId.GetValueOrDefault() > 0 &&
+                (!request.ModifiedBy.HasValue || request.ModifiedBy <= 0))
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Valid ModifiedBy is required when updating.",
+                    Data = null
+                });
+            }
+
+            var response = await _employeeRepository
+                .SaveEmployeeExperienceAsync(request);
+
+            return response.Status == 1
+                ? Ok(response)
+                : BadRequest(response);
+        }
+
+
+        [HttpGet("employee-experience")]
+        public async Task<IActionResult> GetEmployeeExperience(
+    [FromQuery] int companyId,
+    [FromQuery] string? branchIds = null,
+    [FromQuery] string? departmentIds = null,
+    [FromQuery] int? employeeId = null)
+        {
+            if (companyId <= 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Please provide a valid CompanyId.",
+                    Data = null
+                });
+            }
+
+            // Validate BranchIds
+            if (!string.IsNullOrWhiteSpace(branchIds))
+            {
+                var validBranchIds = branchIds
+                    .Split(',')
+                    .All(id => int.TryParse(id.Trim(), out var value) && value > 0);
+
+                if (!validBranchIds)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid BranchIds. Provide comma-separated positive integer IDs.",
+                        Data = null
+                    });
+                }
+            }
+
+            // Validate DepartmentIds
+            if (!string.IsNullOrWhiteSpace(departmentIds))
+            {
+                var validDepartmentIds = departmentIds
+                    .Split(',')
+                    .All(id => int.TryParse(id.Trim(), out var value) && value > 0);
+
+                if (!validDepartmentIds)
+                {
+                    return BadRequest(new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid DepartmentIds. Provide comma-separated positive integer IDs.",
+                        Data = null
+                    });
+                }
+            }
+
+            if (employeeId.HasValue && employeeId.Value <= 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Invalid EmployeeId.",
+                    Data = null
+                });
+            }
+
+            var request = new GetEmployeeExperienceRequest
+            {
+                CompanyId = companyId,
+                BranchIds = branchIds,
+                DepartmentIds = departmentIds,
+                EmployeeId = employeeId
+            };
+
+            var response = await _employeeRepository.GetEmployeeExperienceAsync(request);
+
+            return response.Status == 1
+                ? Ok(response)
+                : BadRequest(response);
+        }
+
+
+
+
 
 
     }

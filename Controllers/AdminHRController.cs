@@ -1864,5 +1864,72 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpPost("UpdateEmployeeShift")]
+        public async Task<IActionResult> UpdateEmployeeShift(
+        [FromBody] UpdateEmployeeShiftRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Invalid request.",
+                    Data = null
+                });
+            }
+
+            // Validate EmployeeIds
+            if (string.IsNullOrWhiteSpace(request.EmployeeIds))
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Please provide EmployeeIds.",
+                    Data = null
+                });
+            }
+
+            var validEmployeeIds = request.EmployeeIds
+                .Split(',')
+                .All(id => int.TryParse(id.Trim(), out var value) && value > 0);
+
+            if (!validEmployeeIds)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Invalid EmployeeIds. Provide comma-separated positive integer IDs.",
+                    Data = null
+                });
+            }
+
+            if (request.ShiftId <= 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Please provide a valid ShiftId.",
+                    Data = null
+                });
+            }
+
+            if (request.ModifiedBy <= 0)
+            {
+                return BadRequest(new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = "Please provide a valid ModifiedBy.",
+                    Data = null
+                });
+            }
+
+            var response = await _adminHrRepository.UpdateEmployeeShift(request);
+
+            return response.Status == 1
+                ? Ok(response)
+                : BadRequest(response);
+        }
+
+
     }
 }

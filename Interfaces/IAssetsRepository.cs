@@ -24,5 +24,8 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> ManageAssetAllocation(AssetAllocationRequest request);
         Task<ApiResponse<dynamic>> GetAssetDashboardSummary(
             AssetDashboardSummaryRequest request);
+
+        Task<ApiResponse<dynamic>> GetAssetAllocationsByEmployeeIds(
+    GetAssetAllocationsByEmployeeIdsRequest request);
     }
 }

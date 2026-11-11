@@ -3663,6 +3663,140 @@ namespace HRManagement.API.Repository
 
 
 
+        public async Task<ApiResponse<dynamic>> SaveEmployeeExperienceAsync(
+            SaveEmployeeExperienceRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@ExperienceId", request.ExperienceId, DbType.Int32);
+                parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+                parameters.Add("@CompanyName", request.CompanyName, DbType.String);
+                parameters.Add("@Designation", request.Designation, DbType.String);
+                parameters.Add("@FromDate", request.FromDate, DbType.Date);
+                parameters.Add("@ToDate", request.ToDate, DbType.Date);
+                parameters.Add("@TotalExperience", request.TotalExperience, DbType.String);
+                parameters.Add("@LastSalary", request.LastSalary, DbType.Decimal);
+                parameters.Add("@ReasonForLeaving", request.ReasonForLeaving, DbType.String);
+                parameters.Add("@ExperienceCertificate", request.ExperienceCertificate, DbType.String);
+                parameters.Add("@CreatedBy", request.CreatedBy, DbType.Int32);
+                parameters.Add("@ModifiedBy", request.ModifiedBy, DbType.Int32);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_SaveEmployeeExperience",
+                    parameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 60
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from stored procedure.",
+                        Data = null
+                    };
+                }
+
+                var response = (IDictionary<string, object>)result;
+
+                int status = Convert.ToInt32(response["Status"]);
+                string message = Convert.ToString(response["Message"])
+                                 ?? "Operation completed.";
+
+                if (status == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = message,
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = message,
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+        public async Task<ApiResponse<dynamic>> GetEmployeeExperienceAsync(
+    GetEmployeeExperienceRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@CompanyId", request.CompanyId, DbType.Int32);
+                parameters.Add("@BranchIds", request.BranchIds, DbType.String);
+                parameters.Add("@DepartmentIds", request.DepartmentIds, DbType.String);
+                parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+
+                var data = (await connection.QueryAsync<dynamic>(
+                    "dbo.SP_GetEmployeeExperience",
+                    parameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 60
+                )).ToList();
+
+                // Handle validation or SQL error response.
+                if (data.Count == 1 &&
+                    data[0] is IDictionary<string, object> row &&
+                    row.ContainsKey("Status") &&
+                    row.ContainsKey("Message") &&
+                    !row.ContainsKey("ExperienceId"))
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = Convert.ToString(row["Message"])
+                                  ?? "Failed to fetch employee experience.",
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = data.Count > 0
+                        ? "Employee experience fetched successfully."
+                        : "No employee experience records found.",
+                    Data = data
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+
+
 
 
     }

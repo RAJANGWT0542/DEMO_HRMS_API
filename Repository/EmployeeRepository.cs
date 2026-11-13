@@ -3663,6 +3663,7 @@ namespace HRManagement.API.Repository
 
 
 
+
         public async Task<ApiResponse<dynamic>> SaveEmployeeExperienceAsync(
             SaveEmployeeExperienceRequest request)
         {
@@ -3705,24 +3706,16 @@ namespace HRManagement.API.Repository
                 var response = (IDictionary<string, object>)result;
 
                 int status = Convert.ToInt32(response["Status"]);
-                string message = Convert.ToString(response["Message"])
-                                 ?? "Operation completed.";
 
-                if (status == 0)
-                {
-                    return new ApiResponse<dynamic>
-                    {
-                        Status = 0,
-                        Message = message,
-                        Data = null
-                    };
-                }
+                string message = response.TryGetValue("Message", out var messageValue)
+                    ? Convert.ToString(messageValue) ?? "Operation completed."
+                    : "Operation completed.";
 
                 return new ApiResponse<dynamic>
                 {
-                    Status = 1,
+                    Status = status,
                     Message = message,
-                    Data = result
+                    Data = status == 1 ? result : null
                 };
             }
             catch (Exception ex)
@@ -3735,6 +3728,7 @@ namespace HRManagement.API.Repository
                 };
             }
         }
+
 
 
         public async Task<ApiResponse<dynamic>> GetEmployeeExperienceAsync(
@@ -3793,6 +3787,119 @@ namespace HRManagement.API.Repository
                 };
             }
         }
+
+
+
+        public async Task<ApiResponse<dynamic>> DeleteEmployeeExperienceAsync(
+            DeleteEmployeeExperienceRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@ExperienceId", request.ExperienceId, DbType.Int32);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_DeleteEmployeeExperience",
+                    parameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 60
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from stored procedure.",
+                        Data = null
+                    };
+                }
+
+                var response = (IDictionary<string, object>)result;
+
+                int status = Convert.ToInt32(response["Status"]);
+
+                string message = Convert.ToString(response["Message"])
+                                 ?? "Operation completed.";
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = status,
+                    Message = message,
+                    Data = null
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
+
+        public async Task<ApiResponse<dynamic>> UpdateEmployeeDocumentVerificationAsync(
+            UpdateEmployeeDocumentVerificationRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@DocumentId", request.DocumentId, DbType.Int32);
+                parameters.Add("@IsVerified", request.IsVerified, DbType.Boolean);
+                parameters.Add("@ModifiedBy", request.ModifiedBy, DbType.Int32);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_UpdateEmployeeDocumentVerification",
+                    parameters,
+                    commandType: CommandType.StoredProcedure,
+                    commandTimeout: 60
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from stored procedure.",
+                        Data = null
+                    };
+                }
+
+                var response = (IDictionary<string, object>)result;
+
+                int status = Convert.ToInt32(response["Status"]);
+
+                string message = Convert.ToString(response["Message"])
+                                 ?? "Operation completed.";
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = status,
+                    Message = message,
+                    Data = null
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
 
 
 

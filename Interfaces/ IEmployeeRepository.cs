@@ -103,6 +103,11 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> GetEmployeeExperienceAsync(
         GetEmployeeExperienceRequest request);
 
+        Task<ApiResponse<dynamic>> DeleteEmployeeExperienceAsync(
+         DeleteEmployeeExperienceRequest request);
+        Task<ApiResponse<dynamic>> UpdateEmployeeDocumentVerificationAsync(
+   UpdateEmployeeDocumentVerificationRequest request);
+
 
 
     }

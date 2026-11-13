@@ -1012,10 +1012,10 @@ namespace HRManagement.API.Controllers
 
         [HttpGet("employee-experience")]
         public async Task<IActionResult> GetEmployeeExperience(
-    [FromQuery] int companyId,
-    [FromQuery] string? branchIds = null,
-    [FromQuery] string? departmentIds = null,
-    [FromQuery] int? employeeId = null)
+        [FromQuery] int companyId,
+        [FromQuery] string? branchIds = null,
+        [FromQuery] string? departmentIds = null,
+        [FromQuery] int? employeeId = null)
         {
             if (companyId <= 0)
             {
@@ -1088,6 +1088,54 @@ namespace HRManagement.API.Controllers
                 : BadRequest(response);
         }
 
+
+        [HttpPost("delete-employee-experience")]
+        public async Task<IActionResult> DeleteEmployeeExperience(
+        [FromBody] DeleteEmployeeExperienceRequest request)
+        {
+            if (request.ExperienceId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Valid ExperienceId is required."
+                });
+            }
+
+            var response = await _employeeRepository
+                .DeleteEmployeeExperienceAsync(request);
+
+            return Ok(response);
+        }
+
+
+        [HttpPost("update-employee-document-verification")]
+        public async Task<IActionResult> UpdateEmployeeDocumentVerification(
+    [FromBody] UpdateEmployeeDocumentVerificationRequest request)
+        {
+            if (request.DocumentId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Valid DocumentId is required."
+                });
+            }
+
+            if (request.ModifiedBy <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Valid ModifiedBy is required."
+                });
+            }
+
+            var response = await _employeeRepository
+                .UpdateEmployeeDocumentVerificationAsync(request);
+
+            return Ok(response);
+        }
 
 
 

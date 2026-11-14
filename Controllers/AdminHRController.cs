@@ -1930,6 +1930,25 @@ namespace HRManagement.API.Controllers
                 : BadRequest(response);
         }
 
+        [HttpPost("HRApproval")]
+        public async Task<IActionResult> HRApproval(
+        [FromBody] HRLeaveApprovalRequest request)
+        {
+            var response = await _adminHrRepository.HRApproveRejectLeave(request);
+
+            return Ok(response);
+        }
+
+
+        [HttpPost("update-users-role")]
+        public async Task<IActionResult> UpdateUsersRole(
+            [FromBody] UpdateUsersRoleRequest request)
+        {
+            var response = await _adminHrRepository.UpdateUsersRole(request);
+
+            return Ok(response);
+        }
+
 
     }
 }

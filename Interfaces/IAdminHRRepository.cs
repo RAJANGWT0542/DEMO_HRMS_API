@@ -49,5 +49,10 @@ namespace HRManagement.API.Interfaces
 
         Task<dynamic> UpdateEmployeeAdvanceStatus(EmployeeAdvanceStatusModel model);
         Task<ApiResponse<dynamic>> UpdateEmployeeShift(UpdateEmployeeShiftRequest request);
+        Task<ApiResponse<dynamic>> HRApproveRejectLeave(
+        HRLeaveApprovalRequest request);
+        Task<ApiResponse<dynamic>> UpdateUsersRole(
+    UpdateUsersRoleRequest request);
+
     }
 }

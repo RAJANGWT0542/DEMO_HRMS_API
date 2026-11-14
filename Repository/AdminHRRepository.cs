@@ -1340,6 +1340,191 @@ int? departmentId,
             }
         }
 
+        public async Task<ApiResponse<dynamic>> HRApproveRejectLeave(
+    HRLeaveApprovalRequest request)
+        {
+            try
+            {
+                if (request.LeaveApplicationId <= 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid Leave Application Id."
+                    };
+                }
+
+                if (request.HRUserId <= 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid HR User Id."
+                    };
+                }
+
+                if (!string.Equals(request.HRApproved, "Approved",
+                        StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(request.HRApproved, "Rejected",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Status must be Approved or Rejected."
+                    };
+                }
+
+                request.HRApproved = request.HRApproved.Trim();
+
+                if (request.HRApproved == "Rejected" &&
+                    string.IsNullOrWhiteSpace(request.HRApprovalRemarks))
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Rejection reason is required."
+                    };
+                }
+
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@LeaveApplicationId",
+                    request.LeaveApplicationId, DbType.Int32);
+
+                parameters.Add("@HRUserId",
+                    request.HRUserId, DbType.Int32);
+
+                parameters.Add("@HRApproved",
+                    request.HRApproved, DbType.String);
+
+                parameters.Add("@HRApprovalRemarks",
+                    string.IsNullOrWhiteSpace(request.HRApprovalRemarks)
+                        ? null
+                        : request.HRApprovalRemarks.Trim(),
+                    DbType.String);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_HR_ApproveRejectLeave",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from database."
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = Convert.ToInt32(result.Status),
+                    Message = Convert.ToString(result.Message)
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message
+                };
+            }
+        }
+
+
+        public async Task<ApiResponse<dynamic>> UpdateUsersRole(
+            UpdateUsersRoleRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.EmployeeIds))
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Employee IDs are required."
+                    };
+                }
+
+                if (request.RoleId <= 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid Role ID."
+                    };
+                }
+
+                if (request.ModifiedBy <= 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "Invalid ModifiedBy user ID."
+                    };
+                }
+
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add(
+                    "@EmployeeIds",
+                    request.EmployeeIds,
+                    DbType.String
+                );
+
+                parameters.Add(
+                    "@RoleId",
+                    request.RoleId,
+                    DbType.Int32
+                );
+
+                parameters.Add(
+                    "@ModifiedBy",
+                    request.ModifiedBy,
+                    DbType.Int32
+                );
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_UpdateUsersRoleByEmployeeIds",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from database."
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = Convert.ToInt32(result.Status),
+                    Message = Convert.ToString(result.Message),
+                    Data = result.UpdatedCount
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message
+                };
+            }
+        }
+
+
 
 
 

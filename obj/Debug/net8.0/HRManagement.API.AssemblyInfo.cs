@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HRManagement.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2101891f3f3dac0ed566a62fc6495116c120bd78")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2de05499fc59339735bfc04c8f8ed64363a4096b")]
 [assembly: System.Reflection.AssemblyProductAttribute("HRManagement.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HRManagement.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1138,6 +1138,26 @@ namespace HRManagement.API.Controllers
         }
 
 
+        [HttpGet("get-all-leave-types")]
+        public async Task<IActionResult> GetEmployeeAllLeaveTypes(
+    [FromQuery] GetEmployeeAllLeaveTypesRequest request)
+        {
+            if (request.EmployeeId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Valid EmployeeId is required.",
+                    Data = (object?)null
+                });
+            }
+
+            var result = await _employeeRepository.GetEmployeeAllLeaveTypes(request);
+
+            return Ok(result);
+        }
+
+
 
 
 

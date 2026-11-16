@@ -3900,6 +3900,57 @@ namespace HRManagement.API.Repository
         }
 
 
+        public async Task<ApiResponse<dynamic>> GetEmployeeAllLeaveTypes(
+    GetEmployeeAllLeaveTypesRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+                parameters.Add("@Year", request.Year, DbType.Int32);
+
+                using var multi = await connection.QueryMultipleAsync(
+                    "SP_GetEmployeeAllLeaveTypes",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                var status = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+                if (status == null || Convert.ToInt32(status.Status) == 0)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = status?.Message ?? "Employee leave types not found.",
+                        Data = null
+                    };
+                }
+
+                var leaveTypes = (await multi.ReadAsync<dynamic>()).ToList();
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = status.Message,
+                    Data = leaveTypes
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+
 
 
 

@@ -107,6 +107,8 @@ namespace HRManagement.API.Interfaces
          DeleteEmployeeExperienceRequest request);
         Task<ApiResponse<dynamic>> UpdateEmployeeDocumentVerificationAsync(
    UpdateEmployeeDocumentVerificationRequest request);
+        Task<ApiResponse<dynamic>> GetEmployeeAllLeaveTypes(
+         GetEmployeeAllLeaveTypesRequest request);
 
 
 

@@ -3185,19 +3185,19 @@
     ]
   },
   "packageFolders": {
-    "/Users/gravitywebtechnologiespvtltd/.nuget/packages/": {}
+    "C:\\Users\\ritik\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/HRManagement.API.csproj",
+      "projectUniqueName": "C:\\Users\\ritik\\Desktop\\Gravity_Project\\GWT_HRMSWEBAPI\\HRManagement.API.csproj",
       "projectName": "HRManagement.API",
-      "projectPath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/HRManagement.API.csproj",
-      "packagesPath": "/Users/gravitywebtechnologiespvtltd/.nuget/packages/",
-      "outputPath": "/Users/gravitywebtechnologiespvtltd/Desktop/ClientMaster/GWT_HRMSWEBAPI/obj/",
+      "projectPath": "C:\\Users\\ritik\\Desktop\\Gravity_Project\\GWT_HRMSWEBAPI\\HRManagement.API.csproj",
+      "packagesPath": "C:\\Users\\ritik\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\ritik\\Desktop\\Gravity_Project\\GWT_HRMSWEBAPI\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/Users/gravitywebtechnologiespvtltd/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\ritik\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
@@ -3220,8 +3220,7 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      },
-      "SdkAnalysisLevel": "10.0.100"
+      }
     },
     "frameworks": {
       "net8.0": {
@@ -3291,20 +3290,6 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
-        "downloadDependencies": [
-          {
-            "name": "Microsoft.AspNetCore.App.Ref",
-            "version": "[8.0.24, 8.0.24]"
-          },
-          {
-            "name": "Microsoft.NETCore.App.Host.osx-arm64",
-            "version": "[8.0.24, 8.0.24]"
-          },
-          {
-            "name": "Microsoft.NETCore.App.Ref",
-            "version": "[8.0.24, 8.0.24]"
-          }
-        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -3313,7 +3298,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.103/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.428/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

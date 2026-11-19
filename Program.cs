@@ -20,6 +20,11 @@ using HRManagement.API.Repositories;
 using HRManagement.Interfaces;
 using YourProject.Repositories;
 using HRManagement.API.Repositories.Interfaces;
+using HRManagement.API.AI.Authorization;
+using HRManagement.API.AI.Orchestrator;
+using HRManagement.API.AI.Providers;
+using HRManagement.API.AI.Registry;
+using HRManagement.API.AI.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 // Listen on all network interfaces
@@ -184,6 +189,22 @@ builder.Services.AddScoped<ISignaturesMasterRepository, SignaturesMasterReposito
 builder.Services.AddScoped<IEmployeeExpenseRepository, EmployeeExpenseRepository>();
 builder.Services.AddScoped<IAssetsRepository, AssetsRepository>();
 builder.Services.AddScoped<IMenuPermissionRepository, MenuPermissionRepository>();
+
+// AI Agent, Providers & Factory Setup
+builder.Services.AddSingleton<HrmsAuthorizationService>();
+builder.Services.AddScoped<HrmsEmployeeTools>();
+builder.Services.AddScoped<HrmsAttendanceTools>();
+builder.Services.AddScoped<HrmsLeaveTools>();
+builder.Services.AddScoped<HrmsPayrollAndHolidayTools>();
+builder.Services.AddScoped<HrmsToolRegistry>();
+
+// Register Providers & Factory
+builder.Services.AddScoped<OpenAiLlmProvider>();
+builder.Services.AddScoped<GeminiLlmProvider>();
+builder.Services.AddScoped<ILlmProviderFactory, LlmProviderFactory>();
+builder.Services.AddScoped<ILlmProvider>(sp => sp.GetRequiredService<ILlmProviderFactory>().GetProvider());
+
+builder.Services.AddScoped<HrmsAgentOrchestrator>();
 
 var app = builder.Build();
 

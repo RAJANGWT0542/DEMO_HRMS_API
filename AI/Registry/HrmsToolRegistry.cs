@@ -16,7 +16,8 @@ namespace HRManagement.API.AI.Registry
             HrmsWorkArrangementTools workArrangementTools,
             HrmsTrainingTools trainingTools,
             HrmsAssetsAndExpensesTools assetsAndExpensesTools,
-            HrmsRecruitmentAndRosterTools recruitmentAndRosterTools)
+            HrmsRecruitmentAndRosterTools recruitmentAndRosterTools,
+            HrmsCalendarTools calendarTools)
         {
             RegisterAll(employeeTools.GetTools());
             RegisterAll(attendanceTools.GetTools());
@@ -26,6 +27,7 @@ namespace HRManagement.API.AI.Registry
             RegisterAll(trainingTools.GetTools());
             RegisterAll(assetsAndExpensesTools.GetTools());
             RegisterAll(recruitmentAndRosterTools.GetTools());
+            RegisterAll(calendarTools.GetTools());
         }
 
         private void RegisterAll(IEnumerable<ToolDefinition> tools)

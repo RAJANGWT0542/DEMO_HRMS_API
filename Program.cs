@@ -189,6 +189,7 @@ builder.Services.AddScoped<ISignaturesMasterRepository, SignaturesMasterReposito
 builder.Services.AddScoped<IEmployeeExpenseRepository, EmployeeExpenseRepository>();
 builder.Services.AddScoped<IAssetsRepository, AssetsRepository>();
 builder.Services.AddScoped<IMenuPermissionRepository, MenuPermissionRepository>();
+builder.Services.AddScoped<ICalendarRepository, CalendarRepository>();
 
 // AI Agent, Providers & Factory Setup
 builder.Services.AddSingleton<HrmsAuthorizationService>();
@@ -200,6 +201,7 @@ builder.Services.AddScoped<HrmsWorkArrangementTools>();
 builder.Services.AddScoped<HrmsTrainingTools>();
 builder.Services.AddScoped<HrmsAssetsAndExpensesTools>();
 builder.Services.AddScoped<HrmsRecruitmentAndRosterTools>();
+builder.Services.AddScoped<HrmsCalendarTools>();
 builder.Services.AddScoped<HrmsToolRegistry>();
 
 // Register Providers & Factory

@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "jzWhoq6TgZI=",
+  "dgSpecHash": "L4VKi1gF4v8=",
   "success": true,
-  "projectFilePath": "c:\\Users\\ritik\\Desktop\\Gravity_Project\\GWT_HRMSWEBAPI\\HRManagement.API.csproj",
+  "projectFilePath": "C:\\Users\\ritik\\Desktop\\Gravity_Project\\GWT_HRMSWEBAPI\\HRManagement.API.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\ritik\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
     "C:\\Users\\ritik\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",

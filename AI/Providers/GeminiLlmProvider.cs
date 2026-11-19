@@ -92,16 +92,18 @@ namespace HRManagement.API.AI.Providers
 
                     if (!response.IsSuccessStatusCode)
                     {
-                        var isTransient = (int)response.StatusCode == 503 ||
-                                          (int)response.StatusCode == 429 ||
-                                          (int)response.StatusCode == 404 ||
-                                          responseString.Contains("quota", StringComparison.OrdinalIgnoreCase) ||
-                                          responseString.Contains("high demand", StringComparison.OrdinalIgnoreCase) ||
-                                          responseString.Contains("no longer available", StringComparison.OrdinalIgnoreCase) ||
-                                          responseString.Contains("not found", StringComparison.OrdinalIgnoreCase);
-
-                        if (isTransient && model != candidateModels.Last())
+                        if ((int)response.StatusCode == 429)
                         {
+                            return new ChatMessage
+                            {
+                                Role = "assistant",
+                                Content = "⚠️ **Gemini Notice:** Rate limit reached (`429 Too Many Requests`). Google Gemini is temporarily rate-limiting requests. Please wait a few moments and try again, or switch to OpenAI in `appsettings.json`."
+                            };
+                        }
+
+                        if (((int)response.StatusCode == 503 || (int)response.StatusCode == 404) && model != candidateModels.Last())
+                        {
+                            await Task.Delay(400, cancellationToken);
                             continue; // Try next candidate model in the chain
                         }
 
@@ -154,15 +156,23 @@ namespace HRManagement.API.AI.Providers
                                 tcExtra = extraContent;
                             }
 
+                            string rawArgs = "{}";
+                            if (fn.TryGetProperty("arguments", out var argsProp))
+                            {
+                                rawArgs = argsProp.ValueKind == JsonValueKind.String
+                                    ? argsProp.GetString() ?? "{}"
+                                    : argsProp.GetRawText();
+                            }
+
                             resultMsg.ToolCalls.Add(new ToolCall
                             {
-                                Id = tc.GetProperty("id").GetString() ?? Guid.NewGuid().ToString(),
+                                Id = tc.TryGetProperty("id", out var idProp) ? idProp.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString(),
                                 Type = "function",
                                 ExtraContent = tcExtra,
                                 Function = new FunctionCall
                                 {
-                                    Name = fn.GetProperty("name").GetString() ?? string.Empty,
-                                    Arguments = fn.GetProperty("arguments").GetString() ?? "{}"
+                                    Name = fn.TryGetProperty("name", out var nameProp) ? nameProp.GetString() ?? string.Empty : string.Empty,
+                                    Arguments = rawArgs
                                 }
                             });
                         }

@@ -92,6 +92,28 @@ namespace HRManagement.API.AI.Tools
                         var res = await _holidayRepository.GetUpcomingHolidays(req);
                         return res.Data ?? res.Message;
                     }
+                },
+                new ToolDefinition
+                {
+                    Name = "get_employee_salary_structure",
+                    Description = "Retrieve detailed salary structure (Basic Pay, HRA, Allowances, Gross, Deductions, Net CTC) for an employee. Accessible to Admin (or employee for self).",
+                    ParametersSchema = new
+                    {
+                        type = "object",
+                        properties = new
+                        {
+                            employeeId = new { type = "integer", description = "Target employee ID (defaults to current user)" }
+                        }
+                    },
+                    CanExecute = _ => true,
+                    ExecuteAsync = async (input, context) =>
+                    {
+                        int targetId = input.TryGetProperty("employeeId", out var idProp) && idProp.TryGetInt32(out var idVal) ? idVal : context.IntEmployeeId;
+                        int effectiveId = _authService.GetEffectiveEmployeeId(context, targetId);
+
+                        var res = await _employeeRepository.GetEmployeeSalaryStructure(effectiveId);
+                        return res ?? new { message = "No salary structure configured for this employee." };
+                    }
                 }
             };
         }

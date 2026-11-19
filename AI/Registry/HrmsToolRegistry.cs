@@ -12,12 +12,20 @@ namespace HRManagement.API.AI.Registry
             HrmsEmployeeTools employeeTools,
             HrmsAttendanceTools attendanceTools,
             HrmsLeaveTools leaveTools,
-            HrmsPayrollAndHolidayTools payrollAndHolidayTools)
+            HrmsPayrollAndHolidayTools payrollAndHolidayTools,
+            HrmsWorkArrangementTools workArrangementTools,
+            HrmsTrainingTools trainingTools,
+            HrmsAssetsAndExpensesTools assetsAndExpensesTools,
+            HrmsRecruitmentAndRosterTools recruitmentAndRosterTools)
         {
             RegisterAll(employeeTools.GetTools());
             RegisterAll(attendanceTools.GetTools());
             RegisterAll(leaveTools.GetTools());
             RegisterAll(payrollAndHolidayTools.GetTools());
+            RegisterAll(workArrangementTools.GetTools());
+            RegisterAll(trainingTools.GetTools());
+            RegisterAll(assetsAndExpensesTools.GetTools());
+            RegisterAll(recruitmentAndRosterTools.GetTools());
         }
 
         private void RegisterAll(IEnumerable<ToolDefinition> tools)

@@ -61,7 +61,7 @@ namespace HRManagement.API.AI.Tools
                 new ToolDefinition
                 {
                     Name = "apply_for_leave",
-                    Description = "Apply for a leave on behalf of the current logged-in employee.",
+                    Description = "Apply for official leave (Casual Leave, Sick Leave, Earned Leave) on behalf of the current logged-in employee. IMPORTANT: DO NOT USE FOR WORK FROM HOME (WFH). Work From Home is NOT a leave. If the user asks for Work From Home (WFH), you MUST call apply_work_from_home instead.",
                     ParametersSchema = new
                     {
                         type = "object",

@@ -196,6 +196,10 @@ builder.Services.AddScoped<HrmsEmployeeTools>();
 builder.Services.AddScoped<HrmsAttendanceTools>();
 builder.Services.AddScoped<HrmsLeaveTools>();
 builder.Services.AddScoped<HrmsPayrollAndHolidayTools>();
+builder.Services.AddScoped<HrmsWorkArrangementTools>();
+builder.Services.AddScoped<HrmsTrainingTools>();
+builder.Services.AddScoped<HrmsAssetsAndExpensesTools>();
+builder.Services.AddScoped<HrmsRecruitmentAndRosterTools>();
 builder.Services.AddScoped<HrmsToolRegistry>();
 
 // Register Providers & Factory

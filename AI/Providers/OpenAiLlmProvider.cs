@@ -111,14 +111,22 @@ namespace HRManagement.API.AI.Providers
                 foreach (var tc in toolCallsElement.EnumerateArray())
                 {
                     var fn = tc.GetProperty("function");
+                    string rawArgs = "{}";
+                    if (fn.TryGetProperty("arguments", out var argsProp))
+                    {
+                        rawArgs = argsProp.ValueKind == JsonValueKind.String
+                            ? argsProp.GetString() ?? "{}"
+                            : argsProp.GetRawText();
+                    }
+
                     resultMsg.ToolCalls.Add(new ToolCall
                     {
-                        Id = tc.GetProperty("id").GetString() ?? Guid.NewGuid().ToString(),
+                        Id = tc.TryGetProperty("id", out var idProp) ? idProp.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString(),
                         Type = "function",
                         Function = new FunctionCall
                         {
-                            Name = fn.GetProperty("name").GetString() ?? string.Empty,
-                            Arguments = fn.GetProperty("arguments").GetString() ?? "{}"
+                            Name = fn.TryGetProperty("name", out var nameProp) ? nameProp.GetString() ?? string.Empty : string.Empty,
+                            Arguments = rawArgs
                         }
                     });
                 }

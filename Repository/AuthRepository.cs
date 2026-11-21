@@ -34,10 +34,20 @@ namespace HRManagement.API.Repository
                 parameter,
                 commandType: CommandType.StoredProcedure);
 
+            if (result == null)
+            {
+                return new ApiResponse<object>
+                {
+                    Status = 0,
+                    Message = "Invalid username or password.",
+                    Data = null
+                };
+            }
+
             return new ApiResponse<object>
             {
-                Status = result.Status,
-                Message = result.Message,
+                Status = result.Status ?? 0,
+                Message = result.Message ?? string.Empty,
                 Data = result
             };
         }
@@ -55,10 +65,20 @@ namespace HRManagement.API.Repository
                 parameter,
                 commandType: CommandType.StoredProcedure);
 
+            if (result == null)
+            {
+                return new ApiResponse<object>
+                {
+                    Status = 0,
+                    Message = "Logout failed.",
+                    Data = null
+                };
+            }
+
             return new ApiResponse<object>
             {
-                Status = result.Status,
-                Message = result.Message,
+                Status = result.Status ?? 0,
+                Message = result.Message ?? string.Empty,
                 Data = result
             };
         }

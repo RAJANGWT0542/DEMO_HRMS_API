@@ -4,3 +4,10 @@ firebase-service-account.json
 bin/
 obj/
 Library/
+
+# .NET generated files
+bin/
+obj/
+.vs/
+*.user
+*.suo

@@ -146,5 +146,23 @@ namespace HRManagement.API.Controllers
             return Ok(response);
         }
 
+        [HttpPost("update-geo-location-service")]
+        public async Task<IActionResult> UpdateBranchGeoLocationService(
+        [FromBody] UpdateBranchGeoLocationServiceRequest request)
+        {
+            if (request == null || request.BranchId <= 0)
+            {
+                return BadRequest(new
+                {
+                    Status = 0,
+                    Message = "Valid BranchId is required."
+                });
+            }
+
+            var result = await _companyRepository.UpdateBranchGeoLocationService(request);
+
+            return Ok(result);
+        }
+
     }
 }

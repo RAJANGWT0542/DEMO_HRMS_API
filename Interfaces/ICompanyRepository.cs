@@ -18,6 +18,9 @@ namespace HRManagement.API.Interfaces
         Task<ApiResponse<dynamic>> UpdateDesignation(UpdateDesignationRequest request);
         Task<ApiResponse<dynamic>> UpdateDepartment(UpdateDepartmentRequest request);
         Task<ApiResponse<dynamic>> UpdateBranch(UpdateBranchRequest request);
+        Task<ApiResponse<dynamic>> UpdateBranchGeoLocationService(
+            UpdateBranchGeoLocationServiceRequest request
+        );
 
 
     }

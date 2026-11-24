@@ -1128,6 +1128,52 @@ namespace HRManagement.API.Repository
             };
         }
 
+        public async Task<ApiResponse<dynamic>> UpdateBranchGeoLocationService(
+    UpdateBranchGeoLocationServiceRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+
+                parameters.Add("@BranchId", request.BranchId, DbType.Int32);
+                parameters.Add("@GeloLocationServie", request.GeloLocationServie, DbType.Boolean);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SP_UpdateBranchGeoLocationService",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response received from database.",
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = (int)result.Status,
+                    Message = (string)result.Message,
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
 
 
 

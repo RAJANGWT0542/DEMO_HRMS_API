@@ -16,36 +16,88 @@ namespace HRManagement.API.Repository
             _context = context;
         }
 
+
         public async Task<ApiResponse> CheckInAttendance(CheckInAttendanceRequest request)
         {
             using var connection = _context.CreateConnection();
 
             var parameters = new DynamicParameters();
 
-            parameters.Add("@EmployeeId", request.EmployeeId);
-            parameters.Add("@CheckInTime", request.CheckInTime);
-            parameters.Add("@Remarks", request.Remarks);
-            parameters.Add("@CreatedBy", request.CreatedBy);
+            // Attendance Details
+            parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+            parameters.Add("@CheckInTime", request.CheckInTime, DbType.DateTime);
+            parameters.Add("@Remarks", request.Remarks, DbType.String);
+            parameters.Add("@CreatedBy", request.CreatedBy, DbType.Int32);
 
-            parameters.Add(
-                "@CurrentLatitude",
-                request.CurrentLatitude
-            );
+            // Location Details
+            parameters.Add("@CurrentLatitude", request.CurrentLatitude);
+            parameters.Add("@CurrentLongitude", request.CurrentLongitude);
 
-            parameters.Add(
-                "@CurrentLongitude",
-                request.CurrentLongitude
-            );
+            // Device Details
+            parameters.Add("@DeviceName", request.DeviceName, DbType.String);
+            parameters.Add("@DeviceIP", request.DeviceIP, DbType.AnsiString);
+            parameters.Add("@Address", request.Address, DbType.String);
 
-            parameters.Add("@DeviceName", request.DeviceName);
-            parameters.Add("@DeviceIP", request.DeviceIP);
-            parameters.Add("@Address", request.Address);
-
+            // Selfie Image
             parameters.Add(
                 "@SelfieImage",
                 request.SelfieImage,
                 DbType.String,
                 size: -1
+            );
+
+            // Cloudinary Video Details
+            parameters.Add(
+                "@VideoUrl",
+                request.VideoUrl,
+                DbType.String,
+                size: -1
+            );
+
+            parameters.Add(
+                "@PublicId",
+                request.PublicId,
+                DbType.String,
+                size: 500
+            );
+
+            parameters.Add(
+                "@VideoFormat",
+                request.VideoFormat,
+                DbType.String,
+                size: 50
+            );
+
+            parameters.Add(
+                "@DurationSeconds",
+                request.DurationSeconds,
+                DbType.Decimal,
+                precision: 18,
+                scale: 6
+            );
+
+            parameters.Add(
+                "@FileSizeBytes",
+                request.FileSizeBytes,
+                DbType.Int64
+            );
+
+            parameters.Add(
+                "@VideoWidth",
+                request.VideoWidth,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@VideoHeight",
+                request.VideoHeight,
+                DbType.Int32
+            );
+
+            parameters.Add(
+                "@CloudinaryCreatedAt",
+                request.CloudinaryCreatedAt,
+                DbType.DateTime2
             );
 
             using var multi = await connection.QueryMultipleAsync(
@@ -54,27 +106,21 @@ namespace HRManagement.API.Repository
                 commandType: CommandType.StoredProcedure
             );
 
-            // First result = Status + Message
-            var response =
-                await multi.ReadFirstOrDefaultAsync<dynamic>();
+            // First result: Status + Message
+            var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
 
-            if (
-                response == null ||
-                Convert.ToInt32(response.Status) == 0
-            )
+            if (response == null || Convert.ToInt32(response.Status) == 0)
             {
                 return new ApiResponse
                 {
                     Status = false,
-                    Message = response?.Message ??
-                            "Unable to check in.",
+                    Message = response?.Message ?? "Unable to check in.",
                     Data = null
                 };
             }
 
-            // Second result = Attendance details
-            var attendance =
-                await multi.ReadFirstOrDefaultAsync<dynamic>();
+            // Second result: Attendance Details
+            var attendance = await multi.ReadFirstOrDefaultAsync<dynamic>();
 
             return new ApiResponse
             {

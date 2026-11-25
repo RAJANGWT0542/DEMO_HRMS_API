@@ -25,6 +25,9 @@ using HRManagement.API.AI.Orchestrator;
 using HRManagement.API.AI.Providers;
 using HRManagement.API.AI.Registry;
 using HRManagement.API.AI.Tools;
+using dotenv.net;
+using CloudinaryDotNet;
+
 
 var builder = WebApplication.CreateBuilder(args);
 // Listen on all network interfaces
@@ -80,6 +83,8 @@ builder.Services.AddSwaggerGen(c =>
             Array.Empty<string>()
         }
     });
+
+    c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 });
 
 builder.Services.AddCors();
@@ -162,6 +167,31 @@ builder.Services.AddSingleton<DapperContext>();
 
 builder.Services.AddSingleton<JwtTokenGenerator>();
 builder.Services.AddHttpClient();
+// env
+DotEnv.Load();
+
+// Cloudinary Configuration
+var cloudName = Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME")
+    ?? builder.Configuration["Cloudinary:CloudName"];
+
+var apiKey = Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY")
+    ?? builder.Configuration["Cloudinary:ApiKey"];
+
+var apiSecret = Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET")
+    ?? builder.Configuration["Cloudinary:ApiSecret"];
+
+if (string.IsNullOrWhiteSpace(cloudName) ||
+    string.IsNullOrWhiteSpace(apiKey) ||
+    string.IsNullOrWhiteSpace(apiSecret))
+{
+    throw new InvalidOperationException("Cloudinary configuration is missing.");
+}
+
+var cloudinaryAccount = new Account(cloudName, apiKey, apiSecret);
+var cloudinary = new Cloudinary(cloudinaryAccount);
+cloudinary.Api.Secure = true;
+builder.Services.AddSingleton(cloudinary);
+builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
 
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();

@@ -169,68 +169,79 @@ namespace HRManagement.API.Repository
         }
 
 
+
         public async Task<ApiResponse> CheckOutAttendance(
-    CheckOutAttendanceRequest request)
+            CheckOutAttendanceRequest request)
         {
-            using var connection = _context.CreateConnection();
+            try
+            {
+                using var connection = _context.CreateConnection();
 
-            var parameters = new DynamicParameters();
+                var parameters = new DynamicParameters();
 
-            parameters.Add("@EmployeeId", request.EmployeeId);
-            parameters.Add("@CheckOutTime", request.CheckOutTime);
-            parameters.Add("@Remarks", request.Remarks);
-            parameters.Add("@ModifiedBy", request.ModifiedBy);
+                parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+                parameters.Add("@CheckOutTime", request.CheckOutTime, DbType.DateTime);
+                parameters.Add("@Remarks", request.Remarks, DbType.String);
+                parameters.Add("@ModifiedBy", request.ModifiedBy, DbType.Int32);
 
-            parameters.Add(
-                "@CurrentLatitude",
-                request.CurrentLatitude
-            );
+                parameters.Add("@CurrentLatitude", request.CurrentLatitude, DbType.Decimal);
+                parameters.Add("@CurrentLongitude", request.CurrentLongitude, DbType.Decimal);
 
-            parameters.Add(
-                "@CurrentLongitude",
-                request.CurrentLongitude
-            );
+                parameters.Add("@DeviceName", request.DeviceName, DbType.String);
+                parameters.Add("@DeviceIP", request.DeviceIP, DbType.String);
+                parameters.Add("@Address", request.Address, DbType.String);
+                parameters.Add("@SelfieImage", request.SelfieImage, DbType.String);
 
-            parameters.Add("@DeviceName", request.DeviceName);
-            parameters.Add("@DeviceIP", request.DeviceIP);
-            parameters.Add("@Address", request.Address);
-            parameters.Add("@SelfieImage", request.SelfieImage);
+                // Cloudinary Video Details
+                parameters.Add("@VideoUrl", request.VideoUrl, DbType.String);
+                parameters.Add("@PublicId", request.PublicId, DbType.String);
+                parameters.Add("@VideoFormat", request.VideoFormat, DbType.String);
+                parameters.Add("@DurationSeconds", request.DurationSeconds, DbType.Decimal);
+                parameters.Add("@FileSizeBytes", request.FileSizeBytes, DbType.Int64);
+                parameters.Add("@VideoWidth", request.VideoWidth, DbType.Int32);
+                parameters.Add("@VideoHeight", request.VideoHeight, DbType.Int32);
+                parameters.Add("@CloudinaryCreatedAt", request.CloudinaryCreatedAt, DbType.DateTime2);
 
-            using var multi = await connection.QueryMultipleAsync(
-                "SP_CheckOutAttendanceApp",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
+                using var multi = await connection.QueryMultipleAsync(
+                    "SP_CheckOutAttendanceApp",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
 
-            // First result = Status + Message
-            var response =
-                await multi.ReadFirstOrDefaultAsync<dynamic>();
+                // First result = Status + Message
+                var response = await multi.ReadFirstOrDefaultAsync<dynamic>();
 
-            if (
-                response == null ||
-                Convert.ToInt32(response.Status) == 0
-            )
+                if (response == null || Convert.ToInt32(response.Status) == 0)
+                {
+                    return new ApiResponse
+                    {
+                        Status = false,
+                        Message = response?.Message ?? "Unable to check out.",
+                        Data = null
+                    };
+                }
+
+                // Second result = Attendance details
+                var attendance = await multi.ReadFirstOrDefaultAsync<dynamic>();
+
+                return new ApiResponse
+                {
+                    Status = true,
+                    Message = Convert.ToString(response.Message),
+                    Data = attendance
+                };
+            }
+            catch (Exception ex)
             {
                 return new ApiResponse
                 {
                     Status = false,
-                    Message = response?.Message ??
-                              "Unable to check out.",
+                    Message = ex.Message,
                     Data = null
                 };
             }
-
-            // Second result = Attendance details
-            var attendance =
-                await multi.ReadFirstOrDefaultAsync<dynamic>();
-
-            return new ApiResponse
-            {
-                Status = true,
-                Message = Convert.ToString(response.Message),
-                Data = attendance
-            };
         }
+
 
 
 
@@ -453,7 +464,88 @@ namespace HRManagement.API.Repository
         }
 
 
+        public async Task<ApiResponse<dynamic>> GetEmployeeAttendanceVideos(
+            GetEmployeeAttendanceVideosRequest request)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
 
+                var parameters = new DynamicParameters();
 
+                parameters.Add("@EmployeeId", request.EmployeeId, DbType.Int32);
+                parameters.Add("@AttendanceId", request.AttendanceId, DbType.Int32);
+                parameters.Add("@FromDate", request.FromDate?.Date, DbType.Date);
+                parameters.Add("@ToDate", request.ToDate?.Date, DbType.Date);
+
+                var result = await connection.QueryAsync<dynamic>(
+                    "SP_GetEmployeeAttendanceVideos",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = 1,
+                    Message = "Attendance videos fetched successfully.",
+                    Data = result
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
+
+        public async Task<ApiResponse<dynamic>> DeleteAttendanceVideoByPublicIdAsync(string publicIds)
+        {
+            try
+            {
+                using var connection = _context.CreateConnection();
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@PublicIds", publicIds, DbType.String, size: -1);
+
+                var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "dbo.SP_DeleteAttendanceVideoByPublicId",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                if (result == null)
+                {
+                    return new ApiResponse<dynamic>
+                    {
+                        Status = 0,
+                        Message = "No response from database.",
+                        Data = null
+                    };
+                }
+
+                return new ApiResponse<dynamic>
+                {
+                    Status = Convert.ToInt32(result.Status),
+                    Message = Convert.ToString(result.Message) ?? string.Empty,
+                    Data = new
+                    {
+                        DeletedCount = Convert.ToInt32(result.DeletedCount ?? 0)
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResponse<dynamic>
+                {
+                    Status = 0,
+                    Message = ex.Message,
+                    Data = null
+                };
+            }
+        }
     }
 }

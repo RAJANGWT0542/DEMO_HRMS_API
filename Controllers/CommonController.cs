@@ -233,6 +233,21 @@ namespace HRManagement.API.Controllers
 
 
 
+        [HttpGet("GetEmployeeAttendanceVideos")]
+        public async Task<IActionResult> GetEmployeeAttendanceVideos(
+        [FromQuery] GetEmployeeAttendanceVideosRequest request)
+        {
+            var response = await _attendanceRepository
+                .GetEmployeeAttendanceVideos(request);
+
+            if (response.Status == 1)
+                return Ok(response);
+
+            return BadRequest(response);
+        }
+
+
+
 
 
 

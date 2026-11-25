@@ -116,5 +116,19 @@ namespace HRManagement.API.Service
 
             return await _cloudinary.DestroyAsync(deleteParams);
         }
+
+        public async Task<DelResResult> DeleteFilesAsync(List<string> publicIds, ResourceType resourceType = ResourceType.Video)
+        {
+            if (publicIds == null || publicIds.Count == 0)
+                throw new ArgumentException("Public IDs cannot be empty.", nameof(publicIds));
+
+            var delParams = new DelResParams
+            {
+                PublicIds = publicIds,
+                ResourceType = resourceType
+            };
+
+            return await _cloudinary.DeleteResourcesAsync(delParams);
+        }
     }
 }

@@ -10,6 +10,7 @@ namespace HRManagement.API.Controllers
     public class MediaController : ControllerBase
     {
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IAttendanceRepository _attendanceRepository;
         private readonly ILogger<MediaController> _logger;
 
         private static readonly HashSet<string> AllowedVideoExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -19,9 +20,11 @@ namespace HRManagement.API.Controllers
 
         public MediaController(
             ICloudinaryService cloudinaryService,
+            IAttendanceRepository attendanceRepository,
             ILogger<MediaController> logger)
         {
             _cloudinaryService = cloudinaryService;
+            _attendanceRepository = attendanceRepository;
             _logger = logger;
         }
 
@@ -273,33 +276,106 @@ namespace HRManagement.API.Controllers
         }
 
         /// <summary>
-        /// Delete a video or file from Cloudinary by its public ID.
+        /// Delete attendance video(s) from both Cloudinary and Database.
+        /// Accepts single or multiple publicIds via JSON body or query parameter.
         /// </summary>
-        [HttpDelete("delete-video")]
-        public async Task<IActionResult> DeleteVideo([FromQuery] string publicId)
+        [HttpPost("delete-video")]
+        public async Task<IActionResult> DeleteVideo(
+            [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] DeleteAttendanceVideoRequest? request,
+            [FromQuery] string? publicId = null)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(publicId))
+                var idList = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                // Collect from request.PublicIds list
+                if (request?.PublicIds != null && request.PublicIds.Count > 0)
+                {
+                    foreach (var id in request.PublicIds)
+                    {
+                        if (!string.IsNullOrWhiteSpace(id))
+                        {
+                            foreach (var part in id.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                var trimmed = part.Trim();
+                                if (!string.IsNullOrEmpty(trimmed))
+                                    idList.Add(trimmed);
+                            }
+                        }
+                    }
+                }
+
+                // Collect from request.PublicId (single or comma-separated)
+                if (!string.IsNullOrWhiteSpace(request?.PublicId))
+                {
+                    foreach (var part in request.PublicId.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var trimmed = part.Trim();
+                        if (!string.IsNullOrEmpty(trimmed))
+                            idList.Add(trimmed);
+                    }
+                }
+
+                // Fallback: collect from query string publicId
+                if (!string.IsNullOrWhiteSpace(publicId))
+                {
+                    foreach (var part in publicId.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var trimmed = part.Trim();
+                        if (!string.IsNullOrEmpty(trimmed))
+                            idList.Add(trimmed);
+                    }
+                }
+
+                if (idList.Count == 0)
                 {
                     return BadRequest(new
                     {
                         status = 0,
-                        message = "PublicId is required."
+                        message = "At least one PublicId is required."
                     });
                 }
 
-                var result = await _cloudinaryService.DeleteFileAsync(publicId, ResourceType.Video);
+                var publicIdsList = idList.ToList();
+                var commaSeparatedIds = string.Join(",", publicIdsList);
+
+                // 1. Delete from Cloudinary (Cloud)
+                DelResResult? cloudResult = null;
+                try
+                {
+                    cloudResult = await _cloudinaryService.DeleteFilesAsync(publicIdsList, ResourceType.Video);
+                }
+                catch (Exception cloudEx)
+                {
+                    _logger.LogWarning(cloudEx, "Warning: Failed to delete some/all videos from Cloudinary for PublicIds: {PublicIds}", commaSeparatedIds);
+                }
+
+                // 2. Delete from Database using SP_DeleteAttendanceVideoByPublicId
+                var dbResponse = await _attendanceRepository.DeleteAttendanceVideoByPublicIdAsync(commaSeparatedIds);
 
                 return Ok(new
                 {
-                    status = result.Result == "ok" ? 1 : 0,
-                    message = result.Result == "ok" ? "Video deleted successfully." : result.Result,
-                    result = result.Result
+                    status = dbResponse.Status,
+                    message = dbResponse.Message,
+                    data = new
+                    {
+                        requestedIds = publicIdsList,
+                        database = new
+                        {
+                            status = dbResponse.Status,
+                            message = dbResponse.Message,
+                            deletedCount = dbResponse.Data?.DeletedCount ?? 0
+                        },
+                        cloud = new
+                        {
+                            deleted = cloudResult?.Deleted
+                        }
+                    }
                 });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error deleting attendance video(s)");
                 return StatusCode(StatusCodes.Status500InternalServerError, new
                 {
                     status = 0,

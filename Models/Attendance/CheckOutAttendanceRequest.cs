@@ -21,5 +21,15 @@ namespace HRManagement.API.Models.Attendance
         public string? Address { get; set; }
 
         public string? SelfieImage { get; set; }
+
+        public string? VideoUrl { get; set; }
+        public string? PublicId { get; set; }
+        public string? VideoFormat { get; set; }
+        public decimal? DurationSeconds { get; set; }
+        public long? FileSizeBytes { get; set; }
+        public int? VideoWidth { get; set; }
+        public int? VideoHeight { get; set; }
+        public DateTime? CloudinaryCreatedAt { get; set; }
+
     }
 }

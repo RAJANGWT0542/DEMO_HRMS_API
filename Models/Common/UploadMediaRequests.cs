@@ -27,4 +27,10 @@ namespace HRManagement.API.Models.Common
         public string? Folder { get; set; } = "hrms/images";
         public string? FileName { get; set; }
     }
+
+    public class DeleteAttendanceVideoRequest
+    {
+        public string? PublicId { get; set; }
+        public List<string>? PublicIds { get; set; }
+    }
 }

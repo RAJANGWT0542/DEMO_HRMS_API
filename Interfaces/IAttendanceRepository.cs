@@ -20,6 +20,11 @@ namespace HRManagement.API.Interfaces
             int? departmentId = null
         );
 
+
+        Task<ApiResponse<dynamic>> GetEmployeeAttendanceVideos(
+            GetEmployeeAttendanceVideosRequest request);
+
+        Task<ApiResponse<dynamic>> DeleteAttendanceVideoByPublicIdAsync(string publicIds);
     }
 }
 

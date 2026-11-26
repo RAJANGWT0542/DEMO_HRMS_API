@@ -29,7 +29,7 @@ namespace HRManagement.API.AI.Tools
                 new ToolDefinition
                 {
                     Name = "get_calendar_events",
-                    Description = "Retrieve scheduled calendar events, team meetings, corporate holidays, and candidate interviews. Can filter by date range, category, or source.",
+                    Description = "Retrieve all scheduled calendar items including meetings, calls, corporate events, company holidays, reminders, and candidate interviews. Leave category and source as 'ALL' unless the user explicitly asks to filter to only one type.",
                     ParametersSchema = new
                     {
                         type = "object",
@@ -37,8 +37,8 @@ namespace HRManagement.API.AI.Tools
                         {
                             startDate = new { type = "string", description = "Filter start date (YYYY-MM-DD)" },
                             endDate = new { type = "string", description = "Filter end date (YYYY-MM-DD)" },
-                            category = new { type = "string", description = "Category: 'ALL', 'MEETING', 'EVENT', 'HOLIDAY', 'INTERVIEW', 'REMINDER'" },
-                            source = new { type = "string", description = "Source: 'ALL', 'CUSTOM', 'HOLIDAY', 'INTERVIEW'" }
+                            category = new { type = "string", description = "Default 'ALL'. Only filter ('MEETING', 'EVENT', 'HOLIDAY', 'INTERVIEW', 'REMINDER') if the user explicitly asks for a single category." },
+                            source = new { type = "string", description = "Default 'ALL'. Only filter ('CUSTOM', 'HOLIDAY', 'INTERVIEW') if the user explicitly asks for a single source." }
                         }
                     },
                     CanExecute = _ => true,
@@ -53,7 +53,9 @@ namespace HRManagement.API.AI.Tools
                         DateTime? eDate = null;
                         if (input.TryGetProperty("endDate", out var eProp) && DateTime.TryParse(eProp.GetString(), out var parsedEnd))
                         {
-                            eDate = parsedEnd;
+                            eDate = parsedEnd.TimeOfDay == TimeSpan.Zero
+                                ? parsedEnd.Date.AddHours(23).AddMinutes(59).AddSeconds(59)
+                                : parsedEnd;
                         }
 
                         string? cat = input.TryGetProperty("category", out var cProp) ? cProp.GetString() : null;
